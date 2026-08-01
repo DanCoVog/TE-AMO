@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💖 Feliz Día de la Novia 💖</title>
+    <meta name="description"
+        content="Una galaxia de amor para celebrar el Día de la Novia. Explora un universo lleno de estrellas, corazones y palabras de amor.">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&family=Dancing+Script:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: #000;
+            font-family: 'Poppins', sans-serif;
+            cursor: grab;
+            user-select: none;
+        }
+
+        body:active {
+            cursor: grabbing;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Overlay UI */
+        .overlay {
+            position: fixed;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Main Title */
+        .main-title {
+            top: 5%;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            animation: titleFloat 4s ease-in-out infinite;
+        }
+
+        .main-title h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            background: linear-gradient(135deg, #ff6b9d, #c850c0, #ff6b9d, #ffd700);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 4s ease-in-out infinite;
+            text-shadow: none;
+            filter: drop-shadow(0 0 20px rgba(255, 107, 157, 0.5));
+            white-space: nowrap;
+        }
+
+        .main-title .subtitle {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(1rem, 2.5vw, 1.8rem);
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 8px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 15px rgba(200, 80, 192, 0.6);
+        }
+
+        @keyframes shimmer {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        @keyframes titleFloat {
+
+            0%,
+            100% {
+                transform: translateX(-50%) translateY(0);
+            }
+
+            50% {
+                transform: translateX(-50%) translateY(-10px);
+            }
+        }
+
+        /* Instruction hint */
+        .hint {
+            bottom: 4%;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            animation: hintPulse 3s ease-in-out infinite;
+        }
+
+        .hint p {
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(0.7rem, 1.5vw, 1rem);
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .hint .emoji-hint {
+            font-size: 1.5rem;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        @keyframes hintPulse {
+
+            0%,
+            100% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* Floating love messages */
+        .floating-messages {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .love-msg {
+            position: absolute;
+            font-family: 'Dancing Script', cursive;
+            color: rgba(255, 255, 255, 0.0);
+            font-size: clamp(0.9rem, 2vw, 1.4rem);
+            animation: floatMessage 12s ease-in-out infinite;
+            white-space: nowrap;
+            text-shadow: 0 0 12px rgba(255, 107, 157, 0.4);
+        }
+
+        @keyframes floatMessage {
+            0% {
+                opacity: 0;
+                transform: translateY(30px) scale(0.8);
+            }
+
+            15% {
+                opacity: 0.85;
+                transform: translateY(0) scale(1);
+            }
+
+            85% {
+                opacity: 0.85;
+                transform: translateY(-10px) scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-40px) scale(0.8);
+            }
+        }
+
+        /* Floating 2D Hearts */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 4;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .heart-2d {
+            position: absolute;
+            animation: heartRise linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes heartRise {
+            0% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(0deg) scale(0.5);
+            }
+
+            10% {
+                opacity: 0.8;
+            }
+
+            90% {
+                opacity: 0.6;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-10vh) rotate(360deg) scale(1.2);
+            }
+        }
+
+        /* Loading screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, #1a0a2e 0%, #0a0015 60%, #000 100%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 1.5s ease, visibility 1.5s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loading-heart {
+            font-size: 4rem;
+            animation: loadPulse 1s ease-in-out infinite;
+        }
+
+        .loading-text {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2rem;
+            color: #ff6b9d;
+            margin-top: 20px;
+            animation: loadFade 2s ease-in-out infinite;
+        }
+
+        @keyframes loadPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.3);
+            }
+        }
+
+        @keyframes loadFade {
+
+            0%,
+            100% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* Sparkle cursor effect */
+        .sparkle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 20;
+            font-size: 1rem;
+            animation: sparkleFade 1s ease-out forwards;
+        }
+
+        @keyframes sparkleFade {
+            0% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(0) translateY(-30px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-heart">💖</div>
+        <div class="loading-text">Preparando tu galaxia de amor...</div>
+    </div>
+
+    <!-- 3D Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Title Overlay -->
+    <div class="overlay main-title" id="mainTitle">
+        <h1>💖 Feliz Día de la Novia 💖</h1>
+        <p class="subtitle">✨ Un universo creado solo para ti ✨</p>
+    </div>
+
+    <!-- Hint -->
+    <div class="overlay hint" id="hint">
+        <span class="emoji-hint">🌌</span>
+        <p>Arrastra para explorar tu galaxia de amor</p>
+    </div>
+
+    <!-- Floating Love Messages -->
+    <div class="floating-messages" id="floatingMessages"></div>
+
+    <!-- Floating 2D Hearts -->
+    <div class="floating-hearts" id="floatingHearts"></div>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        // ============== CONFIG ==============
+        const STAR_COUNT = 6000;
+        const HEART_3D_COUNT = 120;
+        const NEBULA_LAYERS = 5;
+
+        const LOVE_MESSAGES = [
+            "💕 Eres mi estrella más brillante",
+            "🌹 Te amo más que a las estrellas",
+            "💖 Mi corazón es tuyo por siempre",
+            "✨ Eres la luz de mi universo",
+            "🌙 Contigo todo brilla más",
+            "💗 Cada latido es por ti",
+            "🦋 Eres mi mariposa cósmica",
+            "💜 Mi amor por ti es infinito",
+            "🌸 Eres más bella que cualquier galaxia",
+            "💫 Mi vida comenzó al conocerte",
+            "🌺 Eres mi sueño hecho realidad",
+            "💝 Te amaré por toda la eternidad",
+            "🌷 Mi cielo eres tú",
+            "💘 Cada estrella dice tu nombre",
+            "🔥 Mi amor arde como mil soles",
+            "🌻 Eres la razón de mi sonrisa",
+            "💞 Juntos hasta el fin del universo",
+            "🎀 Eres el regalo más hermoso",
+            "🌈 Mi arcoíris en la oscuridad",
+            "💐 Mil flores no igualan tu belleza",
+            "🥰 Eres todo lo que necesito",
+            "💓 Mi corazón late solo por ti",
+            "🌟 Brillas más que cualquier estrella",
+            "💑 Tú y yo, para siempre"
+        ];
+
+        const HEART_EMOJIS = ['💖', '💗', '💕', '💜', '💝', '💘', '❤️', '💞', '🩷', '🤍', '💟', '♥️'];
+
+        // ============== THREE.JS SETUP ==============
+        let scene, camera, renderer, controls;
+        let stars, hearts3D = [], nebulae = [];
+        let mouseX = 0, mouseY = 0;
+        let time = 0;
+
+        function init() {
+            // Scene
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x0a0015, 0.00015);
+
+            // Camera
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 5000);
+            camera.position.set(0, 50, 300);
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setClearColor(0x000000, 1);
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            // Controls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.enableZoom = true;
+            controls.minDistance = 50;
+            controls.maxDistance = 1500;
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 0.3;
+            controls.enablePan = true;
+
+            // Create everything
+            createGalaxyStars();
+            createSpiralArms();
+            createNebulaeClouds();
+            create3DHearts();
+            createGalaxyCore();
+            createTextSprites();
+            addLights();
+
+            // Start
+            animate();
+
+            // Hide loading
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+            }, 2000);
+        }
+
+        // ============== GALAXY STARS ==============
+        function createGalaxyStars() {
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(STAR_COUNT * 3);
+            const colors = new Float32Array(STAR_COUNT * 3);
+            const sizes = new Float32Array(STAR_COUNT);
+
+            const colorPalette = [
+                new THREE.Color(0xff6b9d),  // Pink
+                new THREE.Color(0xc850c0),  // Purple
+                new THREE.Color(0xffd700),  // Gold
+                new THREE.Color(0x7b68ee),  // Medium slate blue
+                new THREE.Color(0xffffff),  // White
+                new THREE.Color(0xff69b4),  // Hot pink
+                new THREE.Color(0xdda0dd),  // Plum
+                new THREE.Color(0xe0b0ff),  // Mauve
+            ];
+
+            for (let i = 0; i < STAR_COUNT; i++) {
+                // Spiral galaxy distribution
+                const angle = Math.random() * Math.PI * 6;
+                const radius = Math.random() * 800;
+                const armOffset = (Math.floor(Math.random() * 3)) * (Math.PI * 2 / 3);
+                const spiralAngle = angle + armOffset + (radius * 0.003);
+
+                const x = Math.cos(spiralAngle) * radius + (Math.random() - 0.5) * 100;
+                const y = (Math.random() - 0.5) * 60 * Math.exp(-radius * 0.003);
+                const z = Math.sin(spiralAngle) * radius + (Math.random() - 0.5) * 100;
+
+                positions[i * 3] = x;
+                positions[i * 3 + 1] = y;
+                positions[i * 3 + 2] = z;
+
+                const color = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+                colors[i * 3] = color.r;
+                colors[i * 3 + 1] = color.g;
+                colors[i * 3 + 2] = color.b;
+
+                sizes[i] = Math.random() * 3 + 0.5;
+            }
+
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+            const starTexture = createStarTexture();
+
+            const material = new THREE.PointsMaterial({
+                size: 3,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.9,
+                map: starTexture,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+                sizeAttenuation: true,
+            });
+
+            stars = new THREE.Points(geometry, material);
+            scene.add(stars);
+        }
+
+        function createStarTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 64;
+            canvas.height = 64;
+            const ctx = canvas.getContext('2d');
+
+            const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+            gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
+            gradient.addColorStop(0.2, 'rgba(255, 200, 220, 0.8)');
+            gradient.addColorStop(0.5, 'rgba(200, 80, 192, 0.3)');
+            gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 64, 64);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            return texture;
+        }
+
+        // ============== SPIRAL ARMS ==============
+        function createSpiralArms() {
+            for (let arm = 0; arm < 3; arm++) {
+                const geometry = new THREE.BufferGeometry();
+                const count = 1500;
+                const positions = new Float32Array(count * 3);
+                const colors = new Float32Array(count * 3);
+
+                const armColor = arm === 0
+                    ? new THREE.Color(0xff6b9d)
+                    : arm === 1
+                        ? new THREE.Color(0xc850c0)
+                        : new THREE.Color(0x7b68ee);
+
+                for (let i = 0; i < count; i++) {
+                    const t = i / count;
+                    const angle = t * Math.PI * 4 + (arm * Math.PI * 2 / 3);
+                    const radius = t * 600 + 20;
+
+                    positions[i * 3] = Math.cos(angle) * radius + (Math.random() - 0.5) * 40;
+                    positions[i * 3 + 1] = (Math.random() - 0.5) * 15;
+                    positions[i * 3 + 2] = Math.sin(angle) * radius + (Math.random() - 0.5) * 40;
+
+                    const fade = 1 - t * 0.5;
+                    colors[i * 3] = armColor.r * fade;
+                    colors[i * 3 + 1] = armColor.g * fade;
+                    colors[i * 3 + 2] = armColor.b * fade;
+                }
+
+                geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+                const material = new THREE.PointsMaterial({
+                    size: 2,
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.6,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                    map: createStarTexture(),
+                    sizeAttenuation: true,
+                });
+
+                scene.add(new THREE.Points(geometry, material));
+            }
+        }
+
+        // ============== NEBULAE CLOUDS ==============
+        function createNebulaeClouds() {
+            const nebulaColors = [0xff6b9d, 0xc850c0, 0x7b68ee, 0xff69b4, 0xe0b0ff];
+
+            for (let i = 0; i < NEBULA_LAYERS; i++) {
+                const geometry = new THREE.BufferGeometry();
+                const count = 300;
+                const positions = new Float32Array(count * 3);
+
+                for (let j = 0; j < count; j++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const radius = Math.random() * 200 + 50;
+                    positions[j * 3] = Math.cos(angle) * radius + (Math.random() - 0.5) * 150;
+                    positions[j * 3 + 1] = (Math.random() - 0.5) * 50;
+                    positions[j * 3 + 2] = Math.sin(angle) * radius + (Math.random() - 0.5) * 150;
+                }
+
+                geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+                const nebulaTexture = createNebulaTexture(nebulaColors[i]);
+
+                const material = new THREE.PointsMaterial({
+                    size: 80,
+                    map: nebulaTexture,
+                    transparent: true,
+                    opacity: 0.15,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                    sizeAttenuation: true,
+                    color: nebulaColors[i],
+                });
+
+                const nebula = new THREE.Points(geometry, material);
+                nebulae.push(nebula);
+                scene.add(nebula);
+            }
+        }
+
+        function createNebulaTexture(color) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+
+            const c = new THREE.Color(color);
+            const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+            gradient.addColorStop(0, `rgba(${Math.floor(c.r * 255)}, ${Math.floor(c.g * 255)}, ${Math.floor(c.b * 255)}, 0.4)`);
+            gradient.addColorStop(0.4, `rgba(${Math.floor(c.r * 255)}, ${Math.floor(c.g * 255)}, ${Math.floor(c.b * 255)}, 0.15)`);
+            gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 128, 128);
+
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        // ============== 3D HEARTS ==============
+        function create3DHearts() {
+            for (let i = 0; i < HEART_3D_COUNT; i++) {
+                const heartShape = new THREE.Shape();
+                const s = Math.random() * 3 + 1.5;
+
+                heartShape.moveTo(0, s * 0.8);
+                heartShape.bezierCurveTo(0, s * 1.1, -s * 0.5, s * 1.2, -s * 0.5, s * 0.8);
+                heartShape.bezierCurveTo(-s * 0.5, s * 0.4, 0, s * 0.1, 0, -s * 0.2);
+                heartShape.bezierCurveTo(0, s * 0.1, s * 0.5, s * 0.4, s * 0.5, s * 0.8);
+                heartShape.bezierCurveTo(s * 0.5, s * 1.2, 0, s * 1.1, 0, s * 0.8);
+
+                const extrudeSettings = {
+                    depth: s * 0.3,
+                    bevelEnabled: true,
+                    bevelSegments: 3,
+                    bevelSize: s * 0.1,
+                    bevelThickness: s * 0.1,
+                };
+
+                const geometry = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+
+                const hue = Math.random() * 0.1 + 0.9; // reds/pinks
+                const color = new THREE.Color().setHSL(hue > 1 ? hue - 1 : hue, 0.8, 0.6);
+
+                const material = new THREE.MeshPhongMaterial({
+                    color: color,
+                    emissive: color,
+                    emissiveIntensity: 0.4,
+                    transparent: true,
+                    opacity: 0.8,
+                    shininess: 100,
+                    side: THREE.DoubleSide,
+                });
+
+                const heart = new THREE.Mesh(geometry, material);
+
+                // Random position in galaxy space
+                const angle = Math.random() * Math.PI * 2;
+                const radius = Math.random() * 500 + 30;
+                heart.position.set(
+                    Math.cos(angle) * radius,
+                    (Math.random() - 0.5) * 150,
+                    Math.sin(angle) * radius
+                );
+
+                heart.rotation.set(
+                    Math.random() * Math.PI,
+                    Math.random() * Math.PI,
+                    Math.random() * Math.PI
+                );
+
+                heart.userData = {
+                    speed: Math.random() * 0.02 + 0.005,
+                    rotSpeed: {
+                        x: (Math.random() - 0.5) * 0.02,
+                        y: (Math.random() - 0.5) * 0.02,
+                        z: (Math.random() - 0.5) * 0.02,
+                    },
+                    floatOffset: Math.random() * Math.PI * 2,
+                    orbitRadius: radius,
+                    orbitAngle: angle,
+                    orbitSpeed: (Math.random() - 0.5) * 0.001,
+                    baseY: heart.position.y,
+                };
+
+                hearts3D.push(heart);
+                scene.add(heart);
+            }
+        }
+
+        // ============== GALAXY CORE (HEART) ==============
+        let coreHeart; // reference for animation
+
+        function createGalaxyCore() {
+            // --- Big 3D Heart at the center ---
+            const heartShape = new THREE.Shape();
+            const s = 45; // BIG scale so heart is clearly visible
+
+            // Heart shape using bezier curves
+            heartShape.moveTo(0, s * 0.5);
+            heartShape.bezierCurveTo(0, s * 0.85, -s * 0.6, s * 1.0, -s * 0.6, s * 0.55);
+            heartShape.bezierCurveTo(-s * 0.6, s * 0.1, -s * 0.15, -s * 0.2, 0, -s * 0.55);
+            heartShape.bezierCurveTo(s * 0.15, -s * 0.2, s * 0.6, s * 0.1, s * 0.6, s * 0.55);
+            heartShape.bezierCurveTo(s * 0.6, s * 1.0, 0, s * 0.85, 0, s * 0.5);
+
+            const extrudeSettings = {
+                depth: s * 0.4,
+                bevelEnabled: true,
+                bevelSegments: 8,
+                bevelSize: s * 0.12,
+                bevelThickness: s * 0.1,
+                curveSegments: 32,
+            };
+
+            const heartGeometry = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+            heartGeometry.center();
+
+            // Outer glowing heart
+            const heartMaterial = new THREE.MeshPhongMaterial({
+                color: 0xff1a5e,
+                emissive: 0xff1a5e,
+                emissiveIntensity: 0.9,
+                transparent: true,
+                opacity: 0.95,
+                shininess: 200,
+                side: THREE.DoubleSide,
+                specular: 0xffaacc,
+            });
+
+            coreHeart = new THREE.Mesh(heartGeometry, heartMaterial);
+            coreHeart.position.set(0, 5, 0);
+            scene.add(coreHeart);
+
+            // Inner bright heart (child of coreHeart so it rotates together)
+            const innerMaterial = new THREE.MeshBasicMaterial({
+                color: 0xff6b9d,
+                transparent: true,
+                opacity: 0.5,
+                side: THREE.DoubleSide,
+            });
+            const innerHeart = new THREE.Mesh(heartGeometry, innerMaterial);
+            innerHeart.scale.set(0.85, 0.85, 0.85);
+            coreHeart.add(innerHeart);
+
+            // --- Glow layers around the heart (spheres with heart tint) ---
+            const glowColors = [0xff6b9d, 0xff3870, 0xc850c0, 0xff69b4];
+            for (let i = 0; i < 4; i++) {
+                const glowGeometry = new THREE.SphereGeometry(22 + i * 14, 32, 32);
+                const glowMaterial = new THREE.MeshBasicMaterial({
+                    color: glowColors[i],
+                    transparent: true,
+                    opacity: 0.07 - i * 0.012,
+                    side: THREE.BackSide,
+                });
+                scene.add(new THREE.Mesh(glowGeometry, glowMaterial));
+            }
+
+            // --- Point light inside the heart ---
+            const heartLight = new THREE.PointLight(0xff3870, 3, 350);
+            heartLight.position.set(0, 0, 0);
+            scene.add(heartLight);
+
+            // --- Particles orbiting the heart ---
+            const coreParticleGeo = new THREE.BufferGeometry();
+            const coreCount = 600;
+            const corePositions = new Float32Array(coreCount * 3);
+            const coreColors = new Float32Array(coreCount * 3);
+
+            const particleColors = [
+                new THREE.Color(0xff6b9d),
+                new THREE.Color(0xff2d72),
+                new THREE.Color(0xffd700),
+                new THREE.Color(0xffffff),
+                new THREE.Color(0xc850c0),
+            ];
+
+            for (let i = 0; i < coreCount; i++) {
+                const r = Math.random() * 50 + 8;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.random() * Math.PI;
+                corePositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+                corePositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.5;
+                corePositions[i * 3 + 2] = r * Math.cos(phi);
+
+                const col = particleColors[Math.floor(Math.random() * particleColors.length)];
+                coreColors[i * 3] = col.r;
+                coreColors[i * 3 + 1] = col.g;
+                coreColors[i * 3 + 2] = col.b;
+            }
+
+            coreParticleGeo.setAttribute('position', new THREE.BufferAttribute(corePositions, 3));
+            coreParticleGeo.setAttribute('color', new THREE.BufferAttribute(coreColors, 3));
+
+            const coreParticleMat = new THREE.PointsMaterial({
+                size: 2.5,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+                map: createStarTexture(),
+                sizeAttenuation: true,
+            });
+
+            scene.add(new THREE.Points(coreParticleGeo, coreParticleMat));
+        }
+
+        // ============== TEXT SPRITES ==============
+        function createTextSprites() {
+            const messages = [
+                "Te Amo 💖",
+                "Mi Vida 💕",
+                "Hermosa 🌹",
+                "Mi Cielo ✨",
+                "Mi Estrella 🌟",
+                "Princesa 👑",
+                "Mi Amor 💗",
+                "Preciosa 💝",
+                "Mi Reina 💜",
+                "Bella 🌸",
+                "Mi Todo 💞",
+                "Corazón ❤️",
+            ];
+
+            messages.forEach((text, index) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 512;
+                canvas.height = 128;
+                const ctx = canvas.getContext('2d');
+
+                ctx.clearRect(0, 0, 512, 128);
+
+                // Glow effect
+                ctx.shadowColor = '#ff6b9d';
+                ctx.shadowBlur = 20;
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 48px "Dancing Script", cursive, Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(text, 256, 64);
+
+                // Second pass for brightness
+                ctx.shadowBlur = 10;
+                ctx.fillText(text, 256, 64);
+
+                const texture = new THREE.CanvasTexture(canvas);
+                texture.needsUpdate = true;
+
+                const spriteMaterial = new THREE.SpriteMaterial({
+                    map: texture,
+                    transparent: true,
+                    opacity: 0.9,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                });
+
+                const sprite = new THREE.Sprite(spriteMaterial);
+
+                const angle = (index / messages.length) * Math.PI * 2;
+                const radius = 180 + Math.random() * 100;
+                sprite.position.set(
+                    Math.cos(angle) * radius,
+                    (Math.random() - 0.5) * 80,
+                    Math.sin(angle) * radius
+                );
+
+                sprite.scale.set(60, 15, 1);
+
+                sprite.userData = {
+                    floatOffset: Math.random() * Math.PI * 2,
+                    baseY: sprite.position.y,
+                    orbitAngle: angle,
+                    orbitRadius: radius,
+                };
+
+                scene.add(sprite);
+                hearts3D.push(sprite); // reuse array for animation
+            });
+        }
+
+        // ============== LIGHTS ==============
+        function addLights() {
+            const ambientLight = new THREE.AmbientLight(0x333344, 0.5);
+            scene.add(ambientLight);
+
+            const pinkLight = new THREE.PointLight(0xff6b9d, 2, 500);
+            pinkLight.position.set(0, 50, 0);
+            scene.add(pinkLight);
+
+            const purpleLight = new THREE.PointLight(0xc850c0, 1.5, 400);
+            purpleLight.position.set(100, -30, -100);
+            scene.add(purpleLight);
+
+            const goldLight = new THREE.PointLight(0xffd700, 1.5, 400);
+            goldLight.position.set(-100, 30, 100);
+            scene.add(goldLight);
+        }
+
+        // ============== ANIMATION ==============
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.005;
+
+            // Animate core heart — heartbeat pulse + slow rotation
+            if (coreHeart) {
+                // Double-beat heartbeat pattern (lub-dub)
+                const beat = Math.sin(time * 8) * 0.08 + Math.sin(time * 16) * 0.04;
+                const scale = 1 + beat;
+                coreHeart.scale.set(scale, scale, scale);
+
+                // Slow rotation
+                coreHeart.rotation.y += 0.005;
+
+                // Subtle emissive intensity pulse
+                coreHeart.material.emissiveIntensity = 0.5 + Math.sin(time * 8) * 0.3;
+            }
+
+            // Rotate stars
+            if (stars) {
+                stars.rotation.y += 0.0003;
+            }
+
+            // Animate hearts
+            hearts3D.forEach(obj => {
+                if (obj.userData.rotSpeed) {
+                    obj.rotation.x += obj.userData.rotSpeed.x;
+                    obj.rotation.y += obj.userData.rotSpeed.y;
+                    obj.rotation.z += obj.userData.rotSpeed.z;
+                }
+
+                // Float up and down
+                obj.position.y = obj.userData.baseY + Math.sin(time * 2 + obj.userData.floatOffset) * 5;
+
+                // Orbit
+                if (obj.userData.orbitSpeed) {
+                    obj.userData.orbitAngle += obj.userData.orbitSpeed;
+                    obj.position.x = Math.cos(obj.userData.orbitAngle) * obj.userData.orbitRadius;
+                    obj.position.z = Math.sin(obj.userData.orbitAngle) * obj.userData.orbitRadius;
+                }
+            });
+
+            // Animate nebulae
+            nebulae.forEach((n, i) => {
+                n.rotation.y += 0.0001 * (i + 1);
+            });
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // ============== 2D FLOATING HEARTS ==============
+        function spawnHeart2D() {
+            const heart = document.createElement('span');
+            heart.className = 'heart-2d';
+            heart.textContent = HEART_EMOJIS[Math.floor(Math.random() * HEART_EMOJIS.length)];
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.fontSize = (Math.random() * 1.5 + 0.8) + 'rem';
+            heart.style.animationDuration = (Math.random() * 6 + 6) + 's';
+            heart.style.animationDelay = Math.random() * 2 + 's';
+
+            document.getElementById('floatingHearts').appendChild(heart);
+
+            setTimeout(() => heart.remove(), 14000);
+        }
+
+        setInterval(spawnHeart2D, 800);
+
+        // ============== FLOATING LOVE MESSAGES ==============
+        function spawnLoveMessage() {
+            const msg = document.createElement('div');
+            msg.className = 'love-msg';
+            msg.textContent = LOVE_MESSAGES[Math.floor(Math.random() * LOVE_MESSAGES.length)];
+
+            // Random position on screen edges
+            const side = Math.floor(Math.random() * 4);
+            switch (side) {
+                case 0: // left area
+                    msg.style.left = (Math.random() * 25 + 2) + '%';
+                    msg.style.top = (Math.random() * 60 + 20) + '%';
+                    break;
+                case 1: // right area
+                    msg.style.right = (Math.random() * 25 + 2) + '%';
+                    msg.style.top = (Math.random() * 60 + 20) + '%';
+                    break;
+                case 2: // top area
+                    msg.style.left = (Math.random() * 60 + 20) + '%';
+                    msg.style.top = (Math.random() * 15 + 15) + '%';
+                    break;
+                case 3: // bottom area
+                    msg.style.left = (Math.random() * 60 + 20) + '%';
+                    msg.style.bottom = (Math.random() * 15 + 10) + '%';
+                    break;
+            }
+
+            msg.style.animationDelay = Math.random() * 2 + 's';
+
+            document.getElementById('floatingMessages').appendChild(msg);
+            setTimeout(() => msg.remove(), 14000);
+        }
+
+        setInterval(spawnLoveMessage, 3000);
+        // Spawn a few initially
+        setTimeout(() => { spawnLoveMessage(); spawnLoveMessage(); }, 2500);
+
+        // ============== SPARKLE CURSOR ==============
+        let sparkleThrottle = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+
+            sparkleThrottle++;
+            if (sparkleThrottle % 4 !== 0) return;
+
+            const sparkle = document.createElement('span');
+            sparkle.className = 'sparkle';
+            sparkle.textContent = ['✨', '💖', '⭐', '💗', '🌟', '💕'][Math.floor(Math.random() * 6)];
+            sparkle.style.left = (e.clientX - 8) + 'px';
+            sparkle.style.top = (e.clientY - 8) + 'px';
+            document.body.appendChild(sparkle);
+
+            setTimeout(() => sparkle.remove(), 1000);
+        });
+
+        // ============== RESIZE ==============
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // ============== INIT ==============
+        init();
+    </script>
+</body>
+
+</html>
