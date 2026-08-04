@@ -639,11 +639,15 @@
   <!-- TOAST -->
   <div class="toast" id="toast"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     /* ══════════════════════════════
        ESTADO & PERSISTENCIA
     ══════════════════════════════ */
     const KEY = 'alcancia_v2';
+    const SUPABASE_URL = 'https://bqzbztepkpgxllrlnzuz.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxemJ6dGVwa3BneGxscmxuenV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU4NTAyMTksImV4cCI6MjEwMTQyNjIxOX0.R2HKUSd3zZ4H5dqHoxBfbLr2mrAr6u5I2MhK0ru0dv8';
+    const supabase = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
     function createId() {
       return 'alc-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
@@ -696,8 +700,63 @@
       return defaultState();
     }
 
-    function saveState(stateToSave = state) {
+    function saveLocalState(stateToSave = state) {
       localStorage.setItem(KEY, JSON.stringify(stateToSave));
+    }
+
+    function saveState(stateToSave = state) {
+      saveLocalState(stateToSave);
+      persistToSupabase(stateToSave);
+    }
+
+    function persistToSupabase(stateToSave = state) {
+      if (!supabase) return;
+      const payload = {
+        ...stateToSave,
+        updatedAt: new Date().toISOString()
+      };
+
+      supabase.from('alcancia_state').upsert({
+        id: 1,
+        payload,
+        updated_at: new Date().toISOString()
+      }).then(({ error }) => {
+        if (error) console.warn('No se pudo guardar en Supabase:', error);
+      }).catch(err => console.warn('Error al sincronizar con Supabase:', err));
+    }
+
+    async function loadFromSupabase() {
+      if (!supabase) return null;
+      try {
+        const { data, error } = await supabase.from('alcancia_state').select('payload').eq('id', 1).maybeSingle();
+        if (error) throw error;
+        if (data?.payload) {
+          return normalizeState(data.payload);
+        }
+      } catch (err) {
+        console.warn('No se pudo leer desde Supabase:', err);
+      }
+      return null;
+    }
+
+    function normalizeState(payload) {
+      if (!payload || !Array.isArray(payload.alcancias)) {
+        return defaultState();
+      }
+
+      const normalized = payload.alcancias.map(a => ({
+        ...a,
+        id: a.id || createId(),
+        name: a.name || 'Mi Sueño',
+        goal: Number(a.goal) || 500000,
+        photo: a.photo || null,
+        abonos: Array.isArray(a.abonos) ? a.abonos : []
+      }));
+
+      return {
+        alcancias: normalized,
+        activeId: payload.activeId && normalized.some(a => a.id === payload.activeId) ? payload.activeId : normalized[0]?.id || null
+      };
     }
 
     function getActiveAlcancia() {
@@ -712,6 +771,21 @@
 
     let state = loadState();
     let data = getActiveAlcancia();
+
+    async function initSupabaseState() {
+      const remoteState = await loadFromSupabase();
+      if (remoteState) {
+        state = remoteState;
+        data = getActiveAlcancia();
+        saveLocalState(state);
+        renderAll();
+        showToast('Sincronizado con Supabase');
+      } else {
+        persistToSupabase(state);
+      }
+    }
+
+    initSupabaseState();
 
     /* ══════════════════════════════
        FORMATEO
