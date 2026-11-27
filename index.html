@@ -389,6 +389,27 @@
             font-size: 0.8rem;
         }
 
+        .shared-status {
+            margin: 0 auto 2rem;
+            max-width: 720px;
+            padding: 1rem 1.2rem;
+            border-radius: 16px;
+            border: 1px solid rgba(201, 163, 74, 0.2);
+            background: rgba(15, 17, 20, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: var(--crema-dm);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .shared-status strong {
+            color: var(--dorado-lt);
+        }
+
         /* ── PIE DE PÁGINA ── */
         .footer {
             text-align: center;
@@ -488,6 +509,11 @@
             <div class="divider-line"></div>
             <span class="divider-dot">✦</span>
             <div class="divider-line"></div>
+        </div>
+
+        <div class="shared-status" id="shared-status">
+            <strong>Sincronización compartida</strong>
+            <span>Conectando la alcancía con Supabase para que ambos puedan ver los mismos datos.</span>
         </div>
 
         <!-- REJILLA DE PÁGINAS (PORTALES) -->
@@ -662,6 +688,20 @@
                     </svg>
                 </span>
             </a>
+            <a href="paginas/dia de la novia.html" class="card card-dianovia">
+                <div>
+                    <span class="card-icon">💍</span>
+                    <h2 class="card-title">Día de la Novia</h2>
+                    <p class="card-description">Un espacio para celebrar nuestro amor y recordar los momentos especiales que compartimos.</p>
+                </div>
+                <span class="card-btn">
+                    Ver Detalles
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-left: 2px;">
+                        <path d="M2.5 9.5L9.5 2.5M9.5 2.5H4M9.5 2.5V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+
+            </a>
 
         </main>
 
@@ -674,7 +714,31 @@
     </footer>
 
     <!-- SCRIPT DE ESTRELLAS ANIMADAS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
+        const supabaseUrl = 'https://bqzbztepkpgxllrlnzuz.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxemJ6dGVwa3BneGxscmxuenV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU4NTAyMTksImV4cCI6MjEwMTQyNjIxOX0.R2HKUSd3zZ4H5dqHoxBfbLr2mrAr6u5I2MhK0ru0dv8';
+        const supabase = window.supabase ? window.supabase.createClient(supabaseUrl, supabaseKey) : null;
+
+        async function updateSharedStatus() {
+            const el = document.getElementById('shared-status');
+            if (!supabase || !el) return;
+
+            try {
+                const { data, error } = await supabase.from('alcancia_state').select('payload').eq('id', 1).maybeSingle();
+                if (error) throw error;
+                if (data?.payload) {
+                    el.innerHTML = '<strong>Alcancía compartida activa</strong><span>La información ya está disponible desde Supabase.</span>';
+                } else {
+                    el.innerHTML = '<strong>Tabla lista para usar</strong><span>Falta crear la tabla y el registro inicial para ver la alcancía compartida.</span>';
+                }
+            } catch (err) {
+                console.warn('Supabase status check failed', err);
+                el.innerHTML = '<strong>Sincronización pendiente</strong><span>Verifica la tabla en Supabase para que la alcancía se comparta.</span>';
+            }
+        }
+
+        updateSharedStatus();
         (function () {
             const c = document.getElementById('canvas-bg');
             const ctx = c.getContext('2d');
