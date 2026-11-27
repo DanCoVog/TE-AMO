@@ -647,7 +647,7 @@
     const KEY = 'alcancia_v2';
     const SUPABASE_URL = 'https://bqzbztepkpgxllrlnzuz.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxemJ6dGVwa3BneGxscmxuenV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU4NTAyMTksImV4cCI6MjEwMTQyNjIxOX0.R2HKUSd3zZ4H5dqHoxBfbLr2mrAr6u5I2MhK0ru0dv8';
-    const supabase = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
     function createId() {
       return 'alc-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
@@ -710,13 +710,13 @@
     }
 
     function persistToSupabase(stateToSave = state) {
-      if (!supabase) return;
+      if (!supabaseClient) return;
       const payload = {
         ...stateToSave,
         updatedAt: new Date().toISOString()
       };
 
-      supabase.from('alcancia_state').upsert({
+      supabaseClient.from('alcancia_state').upsert({
         id: 1,
         payload,
         updated_at: new Date().toISOString()
@@ -726,9 +726,9 @@
     }
 
     async function loadFromSupabase() {
-      if (!supabase) return null;
+      if (!supabaseClient) return null;
       try {
-        const { data, error } = await supabase.from('alcancia_state').select('payload').eq('id', 1).maybeSingle();
+        const { data, error } = await supabaseClient.from('alcancia_state').select('payload').eq('id', 1).maybeSingle();
         if (error) throw error;
         if (data?.payload) {
           return normalizeState(data.payload);

@@ -718,14 +718,14 @@
     <script>
         const supabaseUrl = 'https://bqzbztepkpgxllrlnzuz.supabase.co';
         const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxemJ6dGVwa3BneGxscmxuenV6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU4NTAyMTksImV4cCI6MjEwMTQyNjIxOX0.R2HKUSd3zZ4H5dqHoxBfbLr2mrAr6u5I2MhK0ru0dv8';
-        const supabase = window.supabase ? window.supabase.createClient(supabaseUrl, supabaseKey) : null;
+        const supabaseClient = window.supabase ? window.supabase.createClient(supabaseUrl, supabaseKey) : null;
 
         async function updateSharedStatus() {
             const el = document.getElementById('shared-status');
-            if (!supabase || !el) return;
+            if (!supabaseClient || !el) return;
 
             try {
-                const { data, error } = await supabase.from('alcancia_state').select('payload').eq('id', 1).maybeSingle();
+                const { data, error } = await supabaseClient.from('alcancia_state').select('payload').eq('id', 1).maybeSingle();
                 if (error) throw error;
                 if (data?.payload) {
                     el.innerHTML = '<strong>Alcancía compartida activa</strong><span>La información ya está disponible desde Supabase.</span>';
