@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Culpa Nuestra — El expediente</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600;700&family=Pinyon+Script&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../libs/lenis/lenis.css">
+    <link rel="stylesheet" href="../assets/css/comun.css">
+    <style>
+        :root {
+            --negro: #060609;
+            --asfalto: #121318;
+            --rojo: #ff2d55;
+            --rojo-lt: #ff6b85;
+            --rojo-dm: rgba(255, 45, 85, 0.16);
+            --teal: #29e0d0;
+            --crema: #f4ede4;
+            --gris: #8d8a93;
+
+            --acento: #ff2d55;
+            --acento-lt: #ff8aa0;
+            --fondo-ui: rgba(10, 10, 14, 0.78);
+            --texto: #f4ede4;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Jost', sans-serif;
+            background: var(--negro);
+            color: var(--crema);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            inset: -50%;
+            z-index: 50;
+            pointer-events: none;
+            opacity: 0.07;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            animation: grano 0.5s steps(4) infinite;
+        }
+        @keyframes grano { 0% { transform: translate(0, 0); } 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -3%); } 75% { transform: translate(-2%, -2%); } }
+
+        .neon {
+            color: #fff;
+            text-shadow: 0 0 4px #fff, 0 0 12px var(--rojo), 0 0 28px var(--rojo), 0 0 60px rgba(255, 45, 85, 0.6);
+        }
+
+        /* ══════════ HÉROE: LA CARRETERA ══════════ */
+        .heroe {
+            position: relative;
+            height: 100vh;
+            min-height: 560px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 16vh;
+            text-align: center;
+            background:
+                radial-gradient(ellipse 70% 30% at 50% 58%, rgba(255, 60, 100, 0.25), transparent 70%),
+                linear-gradient(180deg, #05050c 0%, #0f0a1f 40%, #2a0f2a 56%, #08080c 58%);
+        }
+        .horizonte {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 52%;
+            height: 6%;
+            background:
+                radial-gradient(1.5px 1.5px at 10% 60%, #ffd27a 50%, transparent),
+                radial-gradient(1.5px 1.5px at 18% 40%, #fff 50%, transparent),
+                radial-gradient(2px 2px at 27% 70%, #ff8aa0 50%, transparent),
+                radial-gradient(1.5px 1.5px at 39% 50%, #ffd27a 50%, transparent),
+                radial-gradient(1.5px 1.5px at 61% 65%, #fff 50%, transparent),
+                radial-gradient(2px 2px at 70% 45%, #ffd27a 50%, transparent),
+                radial-gradient(1.5px 1.5px at 82% 60%, #29e0d0 50%, transparent),
+                radial-gradient(1.5px 1.5px at 91% 50%, #fff 50%, transparent);
+            opacity: 0.8;
+        }
+        .carretera-wrap {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 42%;
+            perspective: 300px;
+            perspective-origin: 50% 0%;
+            overflow: hidden;
+        }
+        .carretera {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 900px;
+            height: 260%;
+            margin-left: -450px;
+            transform: rotateX(72deg);
+            transform-origin: 50% 0;
+            background:
+                linear-gradient(90deg, transparent 0 6%, rgba(255, 255, 255, 0.7) 6% 6.6%, transparent 6.6% 93.4%, rgba(255, 255, 255, 0.7) 93.4% 94%, transparent 94%),
+                linear-gradient(90deg, #0d0e12, #17181e 50%, #0d0e12);
+        }
+        .linea-central {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 14px;
+            margin-left: -7px;
+            background: repeating-linear-gradient(180deg, #ffd27a 0 70px, transparent 70px 160px);
+            animation: avanza 0.6s linear infinite;
+        }
+        @keyframes avanza { to { background-position: 0 160px; } }
+        .luces-coche {
+            position: absolute;
+            left: 50%;
+            top: 54%;
+            width: 0;
+            height: 0;
+        }
+        .luz-trasera {
+            position: absolute;
+            width: 10px;
+            height: 5px;
+            border-radius: 50%;
+            background: #ff2d55;
+            box-shadow: 0 0 10px 4px rgba(255, 45, 85, 0.7);
+        }
+        .heroe .pre {
+            position: relative;
+            font-size: 0.75rem;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            color: var(--rojo-lt);
+        }
+        .heroe h1 {
+            position: relative;
+            font-family: 'Anton', sans-serif;
+            font-weight: 400;
+            font-size: clamp(3.6rem, 13vw, 9rem);
+            line-height: 0.95;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            margin-top: 0.6rem;
+        }
+        .heroe .sub {
+            position: relative;
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(1.2rem, 2.8vw, 1.6rem);
+            margin-top: 0.8rem;
+            color: var(--crema);
+        }
+        .parpadeo { animation: parpadeo 6s infinite; }
+        @keyframes parpadeo {
+            0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+            20%, 24%, 55% { opacity: 0.35; }
+        }
+
+        /* ══════════ SECCIONES ══════════ */
+        .seccion { position: relative; padding: 16vh 1.5rem; max-width: 1100px; margin: 0 auto; }
+        .exp-cab { text-align: center; margin-bottom: 3.5rem; }
+        .exp-cab .etiqueta {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: var(--teal);
+            border: 1px solid rgba(41, 224, 208, 0.4);
+            padding: 0.4rem 0.9rem;
+            border-radius: 3px;
+        }
+        .exp-cab h2 {
+            font-family: 'Anton', sans-serif;
+            font-weight: 400;
+            font-size: clamp(3rem, 10vw, 6.5rem);
+            line-height: 1;
+            text-transform: uppercase;
+            margin-top: 1rem;
+        }
+        .exp-cab p { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.25rem; color: var(--gris); margin-top: 0.6rem; }
+
+        /* ── Fotos de evidencia ── */
+        .prueba {
+            position: relative;
+            width: min(300px, 74vw);
+            margin: -1rem auto 3.5rem;
+            padding: 12px 12px 0;
+            background: #f4efe6;
+            color: #1c1b20;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+            transform: rotate(-3deg);
+        }
+        .prueba-b { transform: rotate(3deg); }
+        .prueba img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 40%; filter: contrast(1.05) saturate(0.95); }
+        .prueba figcaption { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.05rem; line-height: 1.3; padding: 0.7rem 0.3rem 0.9rem; }
+        .prueba figcaption b {
+            display: block;
+            font-family: 'Jost', sans-serif;
+            font-style: normal;
+            font-size: 0.66rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--rojo);
+            margin-bottom: 0.2rem;
+        }
+        .prueba .cinta {
+            position: absolute;
+            left: 50%;
+            top: -14px;
+            width: 110px;
+            height: 28px;
+            margin-left: -55px;
+            background: rgba(255, 45, 85, 0.55);
+            transform: rotate(-4deg);
+            z-index: 2;
+        }
+        .prueba .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+
+        .cargos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1.4rem;
+            perspective: 1400px;
+        }
+        .cargo {
+            position: relative;
+            height: 250px;
+            transform-style: preserve-3d;
+            cursor: pointer;
+            border: 0;
+            background: none;
+            color: inherit;
+            text-align: left;
+            font: inherit;
+        }
+        .cargo:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; border-radius: 14px; }
+        .cargo .lado {
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+            padding: 1.5rem;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .cargo .frente {
+            background:
+                repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.02) 0 10px, transparent 10px 20px),
+                linear-gradient(160deg, #1a1b22, #0e0f14);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .cargo .frente .num { font-family: 'Anton', sans-serif; font-size: 3.4rem; line-height: 1; color: var(--rojo); opacity: 0.9; }
+        .cargo .frente .tit { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gris); }
+        .cargo .frente .toca { font-size: 0.8rem; color: var(--crema); opacity: 0.6; display: flex; align-items: center; gap: 0.5rem; }
+        .cargo .frente .sello-mini {
+            position: absolute;
+            top: 1.3rem;
+            right: 1.3rem;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            color: var(--rojo);
+            border: 1.5px solid var(--rojo);
+            padding: 0.25rem 0.5rem;
+            transform: rotate(8deg);
+            opacity: 0.7;
+        }
+        .cargo .dorso {
+            transform: rotateY(180deg);
+            background: linear-gradient(160deg, #2a0b16, #12060b);
+            border: 1px solid rgba(255, 45, 85, 0.45);
+            box-shadow: inset 0 0 40px rgba(255, 45, 85, 0.12);
+        }
+        .cargo .dorso .tit { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.35em; text-transform: uppercase; color: var(--rojo-lt); }
+        .cargo .dorso .txt { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; line-height: 1.35; font-weight: 600; }
+        .cargo .dorso .fallo { font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--teal); }
+
+        /* ══════════ VELOCÍMETRO ══════════ */
+        .velocidad { text-align: center; }
+        .velocimetro { width: min(520px, 92vw); margin: 0 auto; overflow: visible; display: block; }
+        .velocimetro .arco { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 14; stroke-linecap: round; }
+        .velocimetro .arco-on { fill: none; stroke: url(#g-vel); stroke-width: 14; stroke-linecap: round; filter: url(#neon); }
+        .velocimetro .marca { stroke: rgba(255, 255, 255, 0.5); stroke-width: 2; }
+        .velocimetro .marca.mayor { stroke: #fff; stroke-width: 3; }
+        .velocimetro text { font-family: 'Jost', sans-serif; font-size: 13px; fill: var(--gris); }
+        .velocimetro .aguja { fill: var(--rojo); filter: url(#neon); }
+        .lectura { font-family: 'Anton', sans-serif; font-size: clamp(3rem, 9vw, 5rem); line-height: 1; margin-top: -1rem; }
+        .lectura small { font-family: 'Jost', sans-serif; font-size: 0.9rem; letter-spacing: 0.3em; color: var(--gris); margin-left: 0.4rem; }
+        .vel-texto { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.4rem; margin-top: 0.8rem; min-height: 2em; }
+
+        /* ══════════ VEREDICTO ══════════ */
+        .veredicto { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .sentencia { position: relative; max-width: 640px; }
+        .sentencia .lead { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.45em; text-transform: uppercase; color: var(--gris); }
+        .sentencia h2 { font-family: 'Anton', sans-serif; font-weight: 400; font-size: clamp(2.6rem, 8vw, 5rem); line-height: 1.05; text-transform: uppercase; margin: 1rem 0; }
+        .sentencia p { font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; line-height: 1.5; }
+        .sentencia p strong { color: var(--rojo-lt); }
+        .sello-culpables {
+            position: absolute;
+            left: 50%;
+            top: 66%;
+            z-index: 3;
+            font-family: 'Anton', sans-serif;
+            font-size: clamp(2rem, 7vw, 3.8rem);
+            letter-spacing: 0.08em;
+            color: var(--rojo);
+            border: 6px double var(--rojo);
+            padding: 0.1em 0.4em;
+            border-radius: 8px;
+            opacity: 0;
+            mix-blend-mode: screen;
+            text-shadow: 0 0 20px rgba(255, 45, 85, 0.5);
+            pointer-events: none;
+        }
+        .firmas { display: flex; justify-content: center; gap: 3rem; margin-top: 2.4rem; flex-wrap: wrap; }
+        .firma { text-align: center; }
+        .firma span { display: block; font-family: 'Pinyon Script', cursive; font-size: 2.4rem; color: var(--crema); line-height: 1.1; }
+        .firma i { display: block; width: 180px; height: 1px; background: rgba(255, 255, 255, 0.35); margin: 0.3rem auto; }
+        .firma small { font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gris); }
+        .aceptar {
+            margin-top: 2.6rem;
+            font-family: 'Jost', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            padding: 1rem 2rem;
+            border-radius: 40px;
+            border: 1px solid var(--rojo);
+            background: var(--rojo-dm);
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
+        }
+        .aceptar:hover { background: var(--rojo); box-shadow: 0 0 30px rgba(255, 45, 85, 0.6); transform: translateY(-2px); }
+        .aceptada { margin-top: 1.4rem; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.3rem; color: var(--teal); min-height: 1.6em; }
+        .corazon-vuela { position: fixed; z-index: 60; pointer-events: none; font-size: 22px; left: 0; top: 0; }
+
+        .pie { text-align: center; padding: 0 1.5rem 14vh; }
+        .pie a { color: var(--gris); font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.2); padding-bottom: 0.2rem; }
+        .pie a:hover { color: var(--crema); }
+
+        @media (prefers-reduced-motion: reduce) {
+            body::after, .linea-central, .parpadeo { animation: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <a href="../index.html" class="back-btn">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M9.5 6H2.5M2.5 6L5.5 3M2.5 6L5.5 9" />
+        </svg>
+        Inicio
+    </a>
+
+    <!-- HÉROE -->
+    <header class="heroe">
+        <div class="horizonte" aria-hidden="true"></div>
+        <div class="carretera-wrap" aria-hidden="true">
+            <div class="carretera"><div class="linea-central"></div></div>
+        </div>
+        <div class="luces-coche" aria-hidden="true"></div>
+        <p class="pre">Expediente Nº 22</p>
+        <h1 class="neon parpadeo">Culpa<br>Nuestra</h1>
+        <p class="sub">Un juicio que perdimos los dos, <span data-nombre>Stefy</span></p>
+    </header>
+
+    <!-- CULPA MÍA -->
+    <section class="seccion" id="mia">
+        <div class="exp-cab">
+            <span class="etiqueta">Declaración del acusado</span>
+            <h2 class="neon">Culpa mía</h2>
+            <p>Lo confieso todo.</p>
+        </div>
+        <figure class="prueba">
+            <span class="cinta" aria-hidden="true"></span>
+            <img src="../assets/fotos/prueba-el.jpg" alt="Él tapándose la cara con el celular y haciendo medio corazón con la mano" onerror="this.closest('.prueba').remove()">
+            <figcaption><b>Prueba A</b> El acusado, sorprendido armando medio corazón.</figcaption>
+            <i class="flash" aria-hidden="true"></i>
+        </figure>
+        <div class="cargos" data-grupo="mia"></div>
+    </section>
+
+    <!-- CULPA TUYA -->
+    <section class="seccion" id="tuya">
+        <div class="exp-cab">
+            <span class="etiqueta">Pruebas contra ti</span>
+            <h2 class="neon">Culpa tuya</h2>
+            <p>No intentes negarlo, hay testigos.</p>
+        </div>
+        <figure class="prueba prueba-b">
+            <span class="cinta" aria-hidden="true"></span>
+            <img src="../assets/fotos/prueba-ella.jpg" alt="Ella tapándose la cara con el celular y completando el corazón con la mano" onerror="this.closest('.prueba').remove()">
+            <figcaption><b>Prueba B</b> La acusada, completando el otro medio. Caso cerrado.</figcaption>
+            <i class="flash" aria-hidden="true"></i>
+        </figure>
+        <div class="cargos" data-grupo="tuya"></div>
+    </section>
+
+    <!-- VELOCÍMETRO -->
+    <section class="seccion velocidad" id="velocidad">
+        <div class="exp-cab">
+            <span class="etiqueta">Prueba pericial</span>
+            <h2 class="neon">A toda velocidad</h2>
+            <p>Velocidad a la que me enamoré de ti</p>
+        </div>
+        <svg class="velocimetro" viewBox="0 0 400 240" aria-hidden="true">
+            <defs>
+                <linearGradient id="g-vel" x1="0" x2="1">
+                    <stop offset="0" stop-color="#29e0d0" />
+                    <stop offset="0.6" stop-color="#ff6b85" />
+                    <stop offset="1" stop-color="#ff2d55" />
+                </linearGradient>
+                <filter id="neon" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="3" result="b" />
+                    <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+                </filter>
+            </defs>
+            <path class="arco" d="M 50 200 A 150 150 0 1 1 350 200" />
+            <path class="arco-on" id="arcoOn" d="M 50 200 A 150 150 0 1 1 350 200" />
+            <g id="marcas"></g>
+            <polygon class="aguja" id="aguja" points="196,200 204,200 201,70 199,70" />
+            <circle cx="200" cy="200" r="11" fill="#1a1b22" stroke="#ff2d55" stroke-width="2" />
+        </svg>
+        <p class="lectura"><span id="kmh">0</span><small>km/h</small></p>
+        <p class="vel-texto" id="velTexto">&nbsp;</p>
+    </section>
+
+    <!-- CULPA NUESTRA -->
+    <section class="seccion" id="nuestra">
+        <div class="exp-cab">
+            <span class="etiqueta">Cómplices</span>
+            <h2 class="neon">Culpa nuestra</h2>
+            <p>Lo hicimos juntos y lo volveríamos a hacer.</p>
+        </div>
+        <div class="cargos" data-grupo="nuestra"></div>
+    </section>
+
+    <!-- VEREDICTO -->
+    <section class="seccion veredicto" id="veredicto">
+        <div class="sentencia">
+            <p class="lead">Veredicto final</p>
+            <h2>Culpables de amarnos</h2>
+            <p>Después de revisar todas las pruebas, este tribunal declara a ambos acusados
+                <strong>culpables</strong>. La condena: <strong>toda la vida juntos</strong>, sin derecho a apelación
+                y con beneficio de abrazos ilimitados.</p>
+            <div class="sello-culpables" id="selloCulpables">CULPABLES</div>
+            <div class="firmas">
+                <div class="firma"><span data-nombre>Stefy</span><i></i><small>Acusada</small></div>
+                <div class="firma"><span>Yo</span><i></i><small>Acusado</small></div>
+            </div>
+            <button class="aceptar" id="aceptar" type="button">Acepto la condena ♥</button>
+            <p class="aceptada" id="aceptada" aria-live="polite"></p>
+        </div>
+    </section>
+
+    <footer class="pie"><a href="../index.html">Volver al inicio</a></footer>
+
+    <script src="../assets/js/config.js"></script>
+    <script src="../libs/gsap/gsap.min.js"></script>
+    <script src="../libs/gsap/ScrollTrigger.min.js"></script>
+    <script src="../libs/gsap/SplitText.min.js"></script>
+    <script src="../libs/gsap/DrawSVGPlugin.min.js"></script>
+    <script src="../libs/gsap/Physics2DPlugin.min.js"></script>
+    <script src="../libs/lenis/lenis.min.js"></script>
+    <script src="../assets/js/cancion.js"></script>
+    <script>
+        (function () {
+            gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, Physics2DPlugin);
+            const CFG = window.TE_AMO || {};
+            const NOMBRE = CFG.nombre || 'Stefy';
+            const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const $ = (s, c = document) => c.querySelector(s);
+            const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+            $$('[data-nombre]').forEach((el) => (el.textContent = NOMBRE));
+
+            const CARGOS = {
+                mia: [
+                    'Pensarte a todas horas, incluso cuando debería estar haciendo otra cosa.',
+                    'Revisar el celular cada cinco minutos esperando tu mensaje.',
+                    'Sonreír como un bobo cuando alguien dice tu nombre.',
+                    'Quererte un poquito más cada día, sin pedir permiso.',
+                ],
+                tuya: [
+                    'Esa risa tuya, que debería ser ilegal de lo bonita.',
+                    'Cuidarme tanto que ya no sé estar sin ti.',
+                    'Mirarme así, como si yo fuera algo especial.',
+                    'Enseñarme que el amor también puede ser calma.',
+                ],
+                nuestra: [
+                    'Las madrugadas hablando cuando teníamos que dormir.',
+                    'Bailar sin música en cualquier lugar.',
+                    'Hacer planes para dentro de veinte años como si nada.',
+                    'Nacer los dos un 22 y encontrarnos.',
+                ],
+            };
+            const fallos = { mia: 'Culpable, y sin arrepentimiento', tuya: 'Culpable de todos los cargos', nuestra: 'Culpables los dos' };
+            $$('.cargos').forEach((cont) => {
+                const g = cont.dataset.grupo;
+                cont.innerHTML = CARGOS[g].map((t, i) => `
+                    <button class="cargo" type="button" aria-label="Cargo ${i + 1}: toca para leerlo">
+                        <div class="lado frente">
+                            <span class="sello-mini">Confidencial</span>
+                            <span class="tit">Cargo</span>
+                            <span class="num">0${i + 1}</span>
+                            <span class="toca">Toca para leer
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M14 6l6 6-6 6"/></svg></span>
+                        </div>
+                        <div class="lado dorso">
+                            <span class="tit">Cargo 0${i + 1}</span>
+                            <p class="txt">${t}</p>
+                            <span class="fallo">${fallos[g]}</span>
+                        </div>
+                    </button>`).join('');
+            });
+
+            /* ══════════ LENIS ══════════ */
+            const lenis = new Lenis({ autoRaf: false, lerp: 0.09 });
+            lenis.on('scroll', ScrollTrigger.update);
+            gsap.ticker.add((time) => lenis.raf(time * 1000));
+            gsap.ticker.lagSmoothing(0);
+
+            /* ══════════ HÉROE ══════════ */
+            const luces = $('.luces-coche');
+            function cocheQueSeAleja() {
+                const lado = Math.random() < 0.5 ? -1 : 1;
+                const par = document.createElement('div');
+                par.style.position = 'absolute';
+                par.innerHTML = '<i class="luz-trasera" style="left:-26px"></i><i class="luz-trasera" style="left:16px"></i>';
+                luces.appendChild(par);
+                gsap.fromTo(par,
+                    { x: lado * gsap.utils.random(40, 120), y: innerHeight * 0.4, scale: 2.4, opacity: 0 },
+                    { x: lado * 6, y: 0, scale: 0.15, opacity: 1, duration: gsap.utils.random(3, 5), ease: 'power2.out', onComplete: () => par.remove() });
+                gsap.to(par, { opacity: 0, duration: 0.8, delay: 2.6 });
+            }
+            if (!reducir) { cocheQueSeAleja(); setInterval(cocheQueSeAleja, 2200); }
+
+            document.fonts.ready.then(() => {
+                const titulo = SplitText.create('.heroe h1', { type: 'chars' });
+                gsap.timeline()
+                    .from('.carretera-wrap', { opacity: 0, duration: 1.4 })
+                    .from(titulo.chars, { opacity: 0, y: 60, scaleY: 1.6, duration: 0.9, stagger: 0.05, ease: 'power4.out' }, 0.3)
+                    .from('.heroe .pre, .heroe .sub', { opacity: 0, y: 16, duration: 0.8, stagger: 0.2 }, 0.9);
+
+                // Títulos de sección: encendido de neón
+                $$('.exp-cab').forEach((cab) => {
+                    const h = $('h2', cab);
+                    const split = SplitText.create(h, { type: 'chars' });
+                    gsap.timeline({ scrollTrigger: { trigger: cab, start: 'top 78%' } })
+                        .from($('.etiqueta', cab), { opacity: 0, y: 14, duration: 0.6 })
+                        .fromTo(split.chars, { opacity: 0.05 }, {
+                            opacity: 1, duration: 0.05, stagger: { each: 0.06, from: 'random' }, repeat: 2, yoyo: true, ease: 'none'
+                        }, 0.1)
+                        .to(split.chars, { opacity: 1, duration: 0.1 })
+                        .from($('p', cab), { opacity: 0, y: 10, duration: 0.6 }, '-=0.1');
+                });
+            });
+
+            /* ══════════ PRUEBAS: caen sobre la mesa con flash de cámara ══════════ */
+            $$('.prueba').forEach((p) => {
+                const giro = p.classList.contains('prueba-b') ? 3 : -3;
+                gsap.timeline({ scrollTrigger: { trigger: p, start: 'top 82%' } })
+                    .fromTo(p, { opacity: 0, y: -80, rotation: giro * 6, scale: 1.15 },
+                        { opacity: 1, y: 0, rotation: giro, scale: 1, duration: reducir ? 0.2 : 0.9, ease: 'back.out(1.4)' })
+                    .fromTo($('.flash', p), { opacity: 0.9 }, { opacity: 0, duration: 0.7, ease: 'power2.out' }, '-=0.35')
+                    .from($('.cinta', p), { scaleX: 0, duration: 0.4, ease: 'power2.out' }, '-=0.4');
+            });
+
+            /* ══════════ CARGOS: entran y se voltean ══════════ */
+            $$('.cargos').forEach((cont) => {
+                gsap.from($$('.cargo', cont), {
+                    opacity: 0, y: 60, rotationX: -25, transformOrigin: '50% 100%', duration: 0.9, stagger: 0.12, ease: 'power3.out',
+                    scrollTrigger: { trigger: cont, start: 'top 82%' }
+                });
+            });
+            $$('.cargo').forEach((c) => {
+                let abierto = false;
+                const etiqueta = c.getAttribute('aria-label');
+                c.addEventListener('click', () => {
+                    abierto = !abierto;
+                    gsap.to(c, { rotationY: abierto ? 180 : 0, duration: reducir ? 0.2 : 0.9, ease: 'back.out(1.4)' });
+                    c.setAttribute('aria-label', abierto ? $('.txt', c).textContent : etiqueta);
+                });
+            });
+
+            /* ══════════ VELOCÍMETRO ══════════ */
+            (function () {
+                const g = $('#marcas');
+                let html = '';
+                for (let v = 0; v <= 220; v += 10) {
+                    const a = (-210 + (v / 220) * 240) * Math.PI / 180;
+                    const mayor = v % 40 === 0;
+                    const r1 = mayor ? 124 : 130, r2 = 140;
+                    html += `<line class="marca ${mayor ? 'mayor' : ''}" x1="${200 + Math.cos(a) * r1}" y1="${200 + Math.sin(a) * r1}" x2="${200 + Math.cos(a) * r2}" y2="${200 + Math.sin(a) * r2}"/>`;
+                    if (mayor) html += `<text x="${200 + Math.cos(a) * 104}" y="${204 + Math.sin(a) * 104}" text-anchor="middle">${v}</text>`;
+                }
+                g.innerHTML = html;
+                gsap.set('#aguja', { rotation: -120, svgOrigin: '200 200' });
+                gsap.set('#arcoOn', { drawSVG: 0 });
+                const estado = { v: 0 };
+                const kmh = $('#kmh'), texto = $('#velTexto');
+                const frases = [
+                    [0, '&nbsp;'],
+                    [40, 'La primera vez que te vi…'],
+                    [110, 'La primera vez que me hiciste reír…'],
+                    [190, 'Cuando me di cuenta de que eras tú…'],
+                    [220, 'Se rompió el velocímetro.'],
+                ];
+                const tl = gsap.timeline({
+                    scrollTrigger: { trigger: '#velocidad .velocimetro', start: 'center 52%', end: '+=120%', scrub: 1, pin: '#velocidad' },
+                    defaults: { ease: 'power1.in' }
+                });
+                tl.to(estado, {
+                    v: 220, duration: 3,
+                    onUpdate: () => {
+                        const v = estado.v;
+                        kmh.textContent = v >= 219.5 ? '∞' : Math.round(v);
+                        let f = frases[0][1];
+                        frases.forEach(([lim, t]) => { if (v >= lim - 0.5) f = t; });
+                        if (texto.innerHTML !== f) texto.innerHTML = f;
+                    }
+                }, 0)
+                  .to('#aguja', { rotation: 120, svgOrigin: '200 200', duration: 3 }, 0)
+                  .to('#arcoOn', { drawSVG: '100%', duration: 3 }, 0)
+                  .to('#aguja', { rotation: 128, svgOrigin: '200 200', duration: 0.15, ease: 'none', yoyo: true, repeat: 5 }, 3)
+                  .to({}, { duration: 0.6 });
+            })();
+
+            /* ══════════ VEREDICTO ══════════ */
+            gsap.timeline({ scrollTrigger: { trigger: '#veredicto', start: 'top 55%' } })
+                .from('.sentencia .lead, .sentencia h2, .sentencia > p', { opacity: 0, y: 30, duration: 0.8, stagger: 0.2, ease: 'power3.out' })
+                .fromTo('#selloCulpables',
+                    { xPercent: -50, yPercent: -50, scale: 3.2, rotation: -24, opacity: 0 },
+                    { xPercent: -50, yPercent: -50, scale: 1, rotation: -12, opacity: 0.92, duration: 0.35, ease: 'power4.in' }, '+=0.3')
+                .add(() => { if (!reducir) gsap.fromTo('.sentencia', { x: -10 }, { x: 0, duration: 0.5, ease: 'elastic.out(1.2, 0.2)' }); })
+                .from('.firmas .firma', { opacity: 0, y: 20, duration: 0.7, stagger: 0.2 }, '+=0.2')
+                .from('.firma i', { scaleX: 0, duration: 0.8, stagger: 0.2, ease: 'power2.out' }, '<')
+                .from('#aceptar', { opacity: 0, y: 20, duration: 0.7 }, '-=0.2');
+
+            const KEY = 'teamo-condena';
+            function mostrarAceptada(fecha) {
+                $('#aceptada').textContent = `Condena aceptada el ${fecha}. Sin derecho a apelación ♥`;
+                $('#aceptar').textContent = 'Condena aceptada ♥';
+            }
+            const previa = localStorage.getItem(KEY);
+            if (previa) mostrarAceptada(previa);
+            $('#aceptar').addEventListener('click', (e) => {
+                const fecha = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+                if (!localStorage.getItem(KEY)) localStorage.setItem(KEY, fecha);
+                mostrarAceptada(localStorage.getItem(KEY));
+                if (reducir) return;
+                const r = e.currentTarget.getBoundingClientRect();
+                for (let i = 0; i < 40; i++) {
+                    const h = document.createElement('span');
+                    h.className = 'corazon-vuela';
+                    h.textContent = ['♥', '❤', '♡'][i % 3];
+                    h.style.color = ['#ff2d55', '#ff6b85', '#29e0d0', '#fff'][i % 4];
+                    document.body.appendChild(h);
+                    gsap.set(h, { x: r.left + r.width / 2, y: r.top, scale: gsap.utils.random(0.6, 1.6) });
+                    gsap.to(h, {
+                        physics2D: { velocity: gsap.utils.random(300, 700), angle: gsap.utils.random(220, 320), gravity: 600 },
+                        rotation: gsap.utils.random(-180, 180), duration: 2.6, ease: 'none', onComplete: () => h.remove()
+                    });
+                    gsap.to(h, { opacity: 0, duration: 0.6, delay: 2 });
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>

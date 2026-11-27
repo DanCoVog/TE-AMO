@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>En las danzas y en los sueños — Una carta para ti</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&family=Pinyon+Script&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../libs/lenis/lenis.css">
+    <link rel="stylesheet" href="../assets/css/comun.css">
+    <style>
+        :root {
+            --noche: #050811;
+            --noche-2: #0b1224;
+            --aurora: #37d6b0;
+            --violeta: #7b61ff;
+            --oro: #e8c87a;
+            --oro-lt: #f3d98f;
+            --brasa: #ff8a3d;
+            --cempa: #f6a21a;
+            --crema: #f3ead8;
+            --tinta: #33231a;
+            --vino: #7a2414;
+
+            --acento: #e8c87a;
+            --acento-lt: #f3d98f;
+            --fondo-ui: rgba(8, 12, 24, 0.72);
+            --texto: #f3ead8;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Jost', sans-serif;
+            color: var(--crema);
+            background:
+                radial-gradient(ellipse 120% 70% at 50% 0%, #10203a 0%, transparent 60%),
+                linear-gradient(180deg, var(--noche-2) 0%, var(--noche) 55%, #04060c 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        body.intro-activa { overflow: hidden; height: 100vh; }
+        body.intro-activa #carta { visibility: hidden; }
+
+        #cielo { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        #petalos { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+        .petalo {
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-radius: 70% 0 70% 0;
+            box-shadow: inset -2px -2px 4px rgba(120, 40, 0, 0.35);
+            will-change: transform;
+        }
+
+        /* ══════════ INTRO: EL SOBRE ══════════ */
+        #intro {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(1.5rem, 4vh, 2.6rem);
+            padding: 2rem 1rem;
+            overflow: hidden;
+        }
+        .luna {
+            position: absolute;
+            top: 9vh;
+            left: 66vw;
+            width: 24vmin;
+            height: 24vmin;
+            border-radius: 50%;
+            background: radial-gradient(circle at 38% 36%, #fffbe9 0%, #f1e6c6 45%, #cdbf9a 100%);
+            box-shadow: 0 0 60px 18px rgba(243, 217, 143, 0.18), 0 0 160px 60px rgba(55, 214, 176, 0.06);
+            opacity: 0.92;
+        }
+        .luna::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at 62% 58%, rgba(150, 130, 90, 0.35) 0 9%, transparent 10%),
+                radial-gradient(circle at 35% 68%, rgba(150, 130, 90, 0.25) 0 6%, transparent 7%),
+                radial-gradient(circle at 55% 30%, rgba(150, 130, 90, 0.22) 0 5%, transparent 6%);
+        }
+        .intro-titulo { position: relative; text-align: center; z-index: 3; }
+        .intro-pre {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(0.7rem, 1.8vw, 0.9rem);
+            letter-spacing: 0.45em;
+            text-transform: uppercase;
+            color: var(--oro);
+            opacity: 0.85;
+        }
+        .intro-nombre {
+            font-family: 'Pinyon Script', cursive;
+            font-weight: 400;
+            font-size: clamp(4.2rem, 15vw, 8.5rem);
+            line-height: 1.05;
+            color: var(--oro-lt);
+            text-shadow: 0 0 28px rgba(232, 200, 122, 0.45), 0 0 80px rgba(55, 214, 176, 0.15);
+            padding: 0 0.3em;
+        }
+
+        #dragon-mensajero {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: clamp(130px, 20vw, 240px);
+            z-index: 2;
+            opacity: 0;
+            overflow: visible;
+            filter: drop-shadow(0 0 10px rgba(55, 214, 176, 0.35));
+        }
+        .dragon-silueta .cuerpo, .dragon-silueta .patas, .dragon-silueta .ala path {
+            fill: #070b16;
+            stroke: rgba(140, 230, 210, 0.55);
+            stroke-width: 1;
+            stroke-linejoin: round;
+        }
+        .dragon-silueta .ala-lejos path { fill: #0d1424; }
+        .dragon-silueta .ojo { fill: #5ff2cf; }
+
+        .sobre-escena { position: relative; z-index: 3; perspective: 1400px; }
+        .sobre {
+            position: relative;
+            width: min(430px, 84vw);
+            aspect-ratio: 1.55;
+            transform-style: preserve-3d;
+            filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55));
+        }
+        .sobre-atras, .sobre-frente, .sobre-solapa, .sobre-carta { position: absolute; }
+        .sobre-atras {
+            inset: 0;
+            border-radius: 8px;
+            background: linear-gradient(160deg, #e2cea2, #cdb37f);
+            z-index: 0;
+        }
+        .sobre-carta {
+            left: 6%;
+            right: 6%;
+            top: 7%;
+            bottom: 6%;
+            border-radius: 4px;
+            background: radial-gradient(ellipse at 30% 20%, #fdf5e2, #f1e1bd 70%);
+            display: grid;
+            place-items: start center;
+            padding-top: 9%;
+            z-index: 2;
+            box-shadow: 0 -4px 14px rgba(80, 50, 10, 0.15);
+        }
+        .sobre-carta span {
+            font-family: 'Pinyon Script', cursive;
+            font-size: clamp(1.8rem, 6vw, 2.6rem);
+            color: var(--vino);
+        }
+        .sobre-frente {
+            inset: 0;
+            border-radius: 8px;
+            background:
+                linear-gradient(150deg, rgba(255, 255, 255, 0.25), transparent 40%),
+                linear-gradient(180deg, #efdfba, #dcc597);
+            clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+            z-index: 3;
+        }
+        .sobre-frente::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(to top right, transparent calc(50% - 1px), rgba(120, 85, 30, 0.25) 50%, transparent calc(50% + 1px)) left bottom / 50% 100% no-repeat,
+                linear-gradient(to top left, transparent calc(50% - 1px), rgba(120, 85, 30, 0.25) 50%, transparent calc(50% + 1px)) right bottom / 50% 100% no-repeat;
+        }
+        .sobre-solapa {
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 58%;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            background: linear-gradient(180deg, #e9d6ad, #d3bb88);
+            transform-origin: 50% 0;
+            z-index: 4;
+            backface-visibility: visible;
+        }
+        .sello {
+            position: absolute;
+            left: 50%;
+            top: 56%;
+            width: 26%;
+            aspect-ratio: 1;
+            z-index: 6;
+            border: 0;
+            background: none;
+            cursor: pointer;
+            border-radius: 50%;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .sello svg { width: 100%; height: 100%; overflow: visible; display: block; }
+        .sello:focus-visible { outline: 2px solid var(--oro-lt); outline-offset: 6px; }
+        .intro-pista {
+            position: relative;
+            z-index: 3;
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(1.05rem, 2.6vw, 1.3rem);
+            color: var(--crema);
+            opacity: 0.8;
+        }
+
+        /* ══════════ LA CARTA ══════════ */
+        #carta { position: relative; z-index: 2; padding: 16vh 0 0; }
+
+        .hoja {
+            position: relative;
+            width: min(760px, 92vw);
+            margin: 0 auto 22vh;
+            padding: clamp(2.6rem, 7vw, 4.8rem) clamp(1.6rem, 7vw, 4.8rem) clamp(3rem, 7vw, 4.5rem);
+            color: var(--tinta);
+            border-radius: 6px;
+            background: radial-gradient(ellipse 90% 70% at 30% 15%, #fdf4df 0%, #f2e2bf 55%, #e5cd9c 100%);
+            box-shadow:
+                0 40px 90px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(255, 240, 200, 0.15),
+                inset 0 0 70px rgba(150, 105, 40, 0.28);
+        }
+        .hoja::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            opacity: 0.35;
+            mix-blend-mode: multiply;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .22 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        .marco { position: absolute; inset: 16px; pointer-events: none; }
+        .marco i { position: absolute; background: rgba(140, 98, 38, 0.45); }
+        .marco .m-t { top: 0; left: 0; right: 0; height: 1px; transform-origin: left; }
+        .marco .m-r { top: 0; right: 0; bottom: 0; width: 1px; transform-origin: top; }
+        .marco .m-b { bottom: 0; left: 0; right: 0; height: 1px; transform-origin: right; }
+        .marco .m-l { top: 0; left: 0; bottom: 0; width: 1px; transform-origin: bottom; }
+        .esquina {
+            position: absolute;
+            width: 58px;
+            height: 58px;
+            overflow: visible;
+            pointer-events: none;
+        }
+        .esquina path, .esquina circle { fill: none; stroke: #9a6b25; stroke-width: 1.2; stroke-linecap: round; }
+        .esquina .punto { fill: #c0862a; stroke: none; }
+        .esquina.tl { top: 8px; left: 8px; }
+        .esquina.tr { top: 8px; right: 8px; transform: scaleX(-1); }
+        .esquina.bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+        .esquina.br { bottom: 8px; right: 8px; transform: scale(-1, -1); }
+
+        .fecha {
+            font-family: 'Cinzel', serif;
+            font-size: 0.72rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: #8a6a3a;
+            text-align: right;
+            padding-right: 30px;
+        }
+        .saludo {
+            font-family: 'Pinyon Script', cursive;
+            font-weight: 400;
+            font-size: clamp(2.7rem, 8vw, 3.8rem);
+            line-height: 1.2;
+            color: var(--vino);
+            margin: 0.8rem 0 1.4rem;
+        }
+        .parrafo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.18rem, 2.5vw, 1.45rem);
+            line-height: 1.72;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+            text-wrap: pretty;
+        }
+        .parrafo:last-of-type { margin-bottom: 0; }
+        .marca {
+            color: #7a2a12;
+            font-weight: 600;
+            background-image: linear-gradient(transparent 60%, rgba(246, 162, 26, 0.38) 60%);
+            background-repeat: no-repeat;
+            background-size: 0% 100%;
+            transition: background-size 1.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .marca.vista { background-size: 100% 100%; }
+        .hoja-num {
+            position: absolute;
+            left: 50%;
+            bottom: 1.3rem;
+            transform: translateX(-50%);
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            letter-spacing: 0.3em;
+            color: #a07a3e;
+        }
+
+        /* ══════════ ESCENAS ANIMADAS ══════════ */
+        .escena { position: relative; height: 100vh; z-index: 2; }
+        .escena-stage {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            padding: 0 1rem;
+        }
+        .escena-stage svg { width: 100%; height: 68vh; overflow: visible; }
+        .escena-texto {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(1.35rem, 3.4vw, 2.1rem);
+            line-height: 1.4;
+            text-align: center;
+            color: var(--crema);
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8);
+        }
+        .escena-texto .linea { display: block; }
+        .escena-texto em { color: var(--oro-lt); font-style: italic; }
+
+        .estrella-nucleo { fill: #fff8e1; }
+        .estrella-halo { fill: url(#g-halo); }
+        .etiqueta {
+            font-family: 'Cinzel', serif;
+            font-size: 15px;
+            letter-spacing: 3px;
+            fill: var(--oro-lt);
+        }
+        .rastro { fill: none; stroke: rgba(243, 217, 143, 0.55); stroke-width: 1.5; stroke-dasharray: 2 7; stroke-linecap: round; }
+        #corazon-22 { fill: none; stroke: var(--oro); stroke-width: 2; filter: url(#brillo); }
+        #num-22 {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 96px;
+            fill: var(--oro-lt);
+            filter: url(#brillo);
+        }
+
+        .dragon-trazo .trazo {
+            stroke: var(--oro-lt);
+            stroke-width: 1.4;
+            stroke-linejoin: round;
+            fill: url(#g-dragon);
+            fill-opacity: 0;
+        }
+        .dragon-trazo .ojo { fill: #5ff2cf; opacity: 0; }
+        #rastro-vuelo { fill: none; stroke: rgba(95, 242, 207, 0.5); stroke-width: 2; stroke-linecap: round; filter: url(#brillo); }
+
+        .vela-llama { fill: url(#g-llama); filter: url(#brillo); }
+
+        /* ══════════ FINAL ══════════ */
+        .final {
+            position: relative;
+            z-index: 2;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 8vh 1.5rem 18vh;
+        }
+        .corazon-final { width: min(240px, 58vw); overflow: visible; }
+        #forma { fill: url(#g-corazon); filter: drop-shadow(0 0 30px rgba(255, 110, 80, 0.45)); }
+        .te-amo {
+            font-family: 'Pinyon Script', cursive;
+            font-weight: 400;
+            font-size: clamp(4.2rem, 14vw, 7.5rem);
+            line-height: 1.1;
+            color: var(--oro-lt);
+            text-shadow: 0 0 30px rgba(232, 200, 122, 0.4);
+            margin-top: 0.5rem;
+        }
+        .nombre-final {
+            font-family: 'Cinzel', serif;
+            letter-spacing: 0.55em;
+            font-size: clamp(0.95rem, 2.6vw, 1.25rem);
+            color: var(--crema);
+            margin-right: -0.55em;
+        }
+        .firma { width: min(520px, 92vw); height: 100px; margin-top: 2.2rem; overflow: visible; }
+        .firma-txt {
+            font-family: 'Pinyon Script', cursive;
+            font-size: 44px;
+            fill: transparent;
+            stroke: var(--oro);
+            stroke-width: 0.7;
+            stroke-dasharray: 900;
+            stroke-dashoffset: 900;
+        }
+        .fechas-22 {
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.35em;
+            color: var(--oro);
+            opacity: 0.8;
+            margin-top: 0.6rem;
+        }
+        .final-botones { display: flex; flex-wrap: wrap; gap: 0.9rem; justify-content: center; margin-top: 3rem; }
+        .boton {
+            font-family: 'Jost', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            text-decoration: none;
+            padding: 0.85rem 1.6rem;
+            border-radius: 40px;
+            border: 1px solid rgba(232, 200, 122, 0.4);
+            background: rgba(232, 200, 122, 0.08);
+            color: var(--oro-lt);
+            cursor: pointer;
+            transition: background 0.3s, color 0.3s, transform 0.3s;
+        }
+        .boton:hover { background: var(--oro); color: #1a1208; transform: translateY(-2px); }
+        .chispa {
+            position: absolute;
+            width: 12px;
+            height: 7px;
+            border-radius: 70% 0 70% 0;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .marca { transition: none; }
+        }
+    </style>
+</head>
+
+<body class="intro-activa">
+
+    <canvas id="cielo" aria-hidden="true"></canvas>
+    <div id="petalos" aria-hidden="true"></div>
+
+    <a href="../index.html" class="back-btn">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M9.5 6H2.5M2.5 6L5.5 3M2.5 6L5.5 9" />
+        </svg>
+        Inicio
+    </a>
+
+    <!-- ══════════ INTRO ══════════ -->
+    <section id="intro" aria-label="Una carta cerrada">
+        <div class="luna" aria-hidden="true"></div>
+        <svg id="dragon-mensajero" class="dragon-silueta" viewBox="0 0 240 120" aria-hidden="true"></svg>
+
+        <div class="intro-titulo">
+            <p class="intro-pre">Una carta para</p>
+            <h1 class="intro-nombre" data-nombre>Stefy</h1>
+        </div>
+
+        <div class="sobre-escena">
+            <div class="sobre" id="sobre">
+                <div class="sobre-atras"></div>
+                <div class="sobre-carta"><span>Para ti</span></div>
+                <div class="sobre-frente"></div>
+                <div class="sobre-solapa"></div>
+                <button class="sello" id="sello" type="button" aria-label="Romper el sello y abrir la carta">
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                        <defs>
+                            <radialGradient id="g-cera" cx="38%" cy="32%" r="75%">
+                                <stop offset="0" stop-color="#c8432f" />
+                                <stop offset="0.55" stop-color="#8e1b1b" />
+                                <stop offset="1" stop-color="#560d0e" />
+                            </radialGradient>
+                            <clipPath id="clip-l">
+                                <polygon points="-10,-10 62,-10 54,30 66,52 52,74 64,96 56,130 -10,130" />
+                            </clipPath>
+                            <clipPath id="clip-r">
+                                <polygon points="62,-10 130,-10 130,130 56,130 64,96 52,74 66,52 54,30" />
+                            </clipPath>
+                            <g id="sello-g">
+                                <path id="sello-blob" fill="url(#g-cera)" />
+                                <circle cx="60" cy="60" r="40" fill="none" stroke="#4a0a0b" stroke-width="2.2" opacity="0.6" />
+                                <circle cx="60" cy="60" r="36" fill="none" stroke="#ea8a6f" stroke-width="0.8" opacity="0.45" />
+                                <path d="M60 27 L62 33 L68 35 L62 37 L60 43 L58 37 L52 35 L58 33 Z" fill="#f0a282" opacity="0.7" />
+                                <path d="M60 79 L61.4 83.6 L66 85 L61.4 86.4 L60 91 L58.6 86.4 L54 85 L58.6 83.6 Z" fill="#f0a282" opacity="0.55" />
+                                <text x="60" y="71" text-anchor="middle" font-family="Cinzel, serif" font-size="29"
+                                    font-weight="700" fill="#3d0708" opacity="0.55">22</text>
+                                <text x="59.3" y="70" text-anchor="middle" font-family="Cinzel, serif" font-size="29"
+                                    font-weight="700" fill="#f4b49b" opacity="0.85">22</text>
+                            </g>
+                        </defs>
+                        <use href="#sello-g" class="sello-l" clip-path="url(#clip-l)" />
+                        <use href="#sello-g" class="sello-r" clip-path="url(#clip-r)" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <p class="intro-pista">Toca el sello para abrirla</p>
+    </section>
+
+    <!-- ══════════ LA CARTA ══════════ -->
+    <main id="carta">
+
+        <!-- HOJA I -->
+        <article class="hoja">
+            <div class="marco" aria-hidden="true"><i class="m-t"></i><i class="m-r"></i><i class="m-b"></i><i class="m-l"></i></div>
+            <p class="fecha">Noviembre de 2026</p>
+            <h2 class="saludo">Para <span data-nombre>Stefy</span>,</h2>
+            <p class="parrafo">Te escribo sin ningún motivo especial, y ese es justamente el motivo: que contigo hasta
+                los días normales se sienten como algo que vale la pena guardar. Así que hice esto, para guardar un
+                poquito de lo que siento y dejarlo aquí, donde puedas volver cuando quieras.</p>
+            <p class="parrafo">A veces pienso en el <span class="marca">22</span>. Tú llegaste al mundo un 22 de
+                septiembre y yo un 22 de junio. Dos personas con el mismo número, en meses distintos, esperando a que la
+                vida las pusiera en el mismo lugar. No sé si creo en el destino, pero creo en ti, y eso se le parece
+                bastante.</p>
+            <span class="hoja-num">I</span>
+        </article>
+
+        <!-- ESCENA: DOS 22 -->
+        <section class="escena" id="escena-22" aria-label="Dos estrellas con el mismo número">
+            <div class="escena-stage">
+                <svg class="escena-svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                    <defs>
+                        <radialGradient id="g-halo">
+                            <stop offset="0" stop-color="#fff3c4" stop-opacity="0.9" />
+                            <stop offset="0.35" stop-color="#e8c87a" stop-opacity="0.35" />
+                            <stop offset="1" stop-color="#e8c87a" stop-opacity="0" />
+                        </radialGradient>
+                        <filter id="brillo" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="4" result="b" />
+                            <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+                        </filter>
+                    </defs>
+                    <path id="ruta-a" d="M 40 560 C 180 540, 300 400, 462 300" fill="none" />
+                    <path id="ruta-b" d="M 960 40 C 820 70, 700 210, 538 300" fill="none" />
+                    <path id="rastro-a" class="rastro" d="M 40 560 C 180 540, 300 400, 462 300" />
+                    <path id="rastro-b" class="rastro" d="M 960 40 C 820 70, 700 210, 538 300" />
+                    <path id="corazon-22"
+                        d="M500 470 C 430 420, 320 350, 320 255 C 320 185, 375 140, 430 140 C 465 140, 490 160, 500 185 C 510 160, 535 140, 570 140 C 625 140, 680 185, 680 255 C 680 350, 570 420, 500 470 Z" />
+                    <text id="num-22" x="500" y="335" text-anchor="middle">22</text>
+                    <g id="estrella-a">
+                        <circle class="estrella-halo" r="34" />
+                        <circle class="estrella-nucleo" r="5" />
+                        <text class="etiqueta" x="0" y="52" text-anchor="middle">22 · JUNIO</text>
+                    </g>
+                    <g id="estrella-b">
+                        <circle class="estrella-halo" r="34" />
+                        <circle class="estrella-nucleo" r="5" />
+                        <text class="etiqueta" x="0" y="-42" text-anchor="middle">22 · SEPTIEMBRE</text>
+                    </g>
+                </svg>
+                <p class="escena-texto">
+                    <span class="linea">El mismo número, en meses distintos.</span>
+                    <span class="linea"><em>Como si el cielo ya lo supiera.</em></span>
+                </p>
+            </div>
+        </section>
+
+        <!-- HOJA II -->
+        <article class="hoja">
+            <div class="marco" aria-hidden="true"><i class="m-t"></i><i class="m-r"></i><i class="m-b"></i><i class="m-l"></i></div>
+            <p class="parrafo">Dicen que a un dragón no se le entrena: se le gana la confianza, despacio, con paciencia
+                y sin miedo. Así fue contigo. Me enseñaste que cuidar a alguien no es apagarle el fuego, sino
+                <span class="marca">volar a su lado</span>. Con esa calma tuya, con un “cuídate” escondido en una
+                botella de agua, con un “ya, para, que eso no te hace bien” dicho justo a tiempo.</p>
+            <span class="hoja-num">II</span>
+        </article>
+
+        <!-- ESCENA: EL VUELO -->
+        <section class="escena" id="escena-vuelo" aria-label="Un dragón dibujado en luz">
+            <div class="escena-stage">
+                <svg class="escena-svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="g-dragon" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#f3d98f" />
+                            <stop offset="0.6" stop-color="#c98a2e" />
+                            <stop offset="1" stop-color="#7a4a12" />
+                        </linearGradient>
+                    </defs>
+                    <path id="ruta-vuelo"
+                        d="M 500 300 C 700 300, 920 250, 860 400 C 810 530, 520 560, 360 460 C 200 360, 300 150, 520 200 C 700 240, 860 260, 1180 60"
+                        fill="none" />
+                    <path id="rastro-vuelo"
+                        d="M 500 300 C 700 300, 920 250, 860 400 C 810 530, 520 560, 360 460 C 200 360, 300 150, 520 200 C 700 240, 860 260, 1180 60" />
+                    <g id="dragon-vuelo" class="dragon-trazo"></g>
+                </svg>
+                <p class="escena-texto">
+                    <span class="linea">No se entrena a un dragón.</span>
+                    <span class="linea"><em>Se aprende a volar con él.</em></span>
+                </p>
+            </div>
+        </section>
+
+        <!-- HOJA III -->
+        <article class="hoja">
+            <div class="marco" aria-hidden="true"><i class="m-t"></i><i class="m-r"></i><i class="m-b"></i><i class="m-l"></i></div>
+            <p class="parrafo">Contigo aprendí a bailar sin música. Las noches que hablábamos hasta que salía el sol,
+                las risas que nacían de la nada a medianoche, los silencios que no pesaban. Si me preguntas dónde quiero
+                estar, la respuesta es fácil: ahí, <span class="marca">en las danzas y en los sueños</span>, contigo.</p>
+            <p class="parrafo">Hay una idea que me encanta: que nadie se va del todo mientras alguien lo recuerde. Por
+                eso pienso escribir tanto de nosotros que no alcance un solo libro. Quiero llenar páginas con tu risa,
+                con los lugares que todavía no conocemos, con las fotos del mirador y con todas las que nos faltan por
+                tomar.</p>
+            <span class="hoja-num">III</span>
+        </article>
+
+        <!-- ESCENA: CAMINO DE PÉTALOS -->
+        <section class="escena" id="escena-petalos" aria-label="Pétalos de cempasúchil formando un corazón">
+            <div class="escena-stage">
+                <svg class="escena-svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                    <defs>
+                        <radialGradient id="g-llama" cx="50%" cy="70%" r="60%">
+                            <stop offset="0" stop-color="#fff6d0" />
+                            <stop offset="0.45" stop-color="#ffc14d" />
+                            <stop offset="1" stop-color="#ff6a1a" stop-opacity="0" />
+                        </radialGradient>
+                        <radialGradient id="g-resplandor">
+                            <stop offset="0" stop-color="#ffb347" stop-opacity="0.45" />
+                            <stop offset="1" stop-color="#ffb347" stop-opacity="0" />
+                        </radialGradient>
+                    </defs>
+                    <g id="vela">
+                        <circle cx="500" cy="270" r="120" fill="url(#g-resplandor)" />
+                        <rect x="486" y="282" width="28" height="64" rx="4" fill="#f3e6cc" />
+                        <rect x="486" y="282" width="9" height="64" rx="3" fill="#fff8e8" opacity="0.6" />
+                        <line x1="500" y1="282" x2="500" y2="272" stroke="#3a2a1a" stroke-width="2" />
+                        <path class="vela-llama" d="M500 236 C 512 252, 514 266, 500 276 C 486 266, 488 252, 500 236 Z" />
+                    </g>
+                    <g id="petalos-corazon"></g>
+                </svg>
+                <p class="escena-texto">
+                    <span class="linea">Un camino de flores,</span>
+                    <span class="linea"><em>para que siempre sepas dónde queda tu casa.</em></span>
+                </p>
+            </div>
+        </section>
+
+        <!-- HOJA IV -->
+        <article class="hoja">
+            <div class="marco" aria-hidden="true"><i class="m-t"></i><i class="m-r"></i><i class="m-b"></i><i class="m-l"></i></div>
+            <p class="parrafo">Y si algún día alguien pregunta de quién es la culpa de que yo sonría como un bobo cada vez
+                que veo tu nombre en el celular, ya tengo la respuesta. Que te piense todo el día:
+                <span class="marca">culpa mía</span>. Que me tengas así: <span class="marca">culpa tuya</span>. Que
+                esto sea tan bonito: <span class="marca">culpa nuestra</span>.</p>
+            <p class="parrafo">Gracias por ser mi lugar tranquilo, mi casa con forma de persona. Te prometo seguir
+                aprendiendo a quererte mejor cada día, en esta vida y en todas las que nos toquen.</p>
+            <span class="hoja-num">IV</span>
+        </article>
+
+        <!-- FINAL -->
+        <section class="final" id="final">
+            <svg class="corazon-final" viewBox="0 0 200 200" aria-hidden="true">
+                <defs>
+                    <linearGradient id="g-corazon" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#ff9a6b" />
+                        <stop offset="0.5" stop-color="#e0413a" />
+                        <stop offset="1" stop-color="#9b1630" />
+                    </linearGradient>
+                </defs>
+                <path id="forma"
+                    d="M100,40 C133,40 160,67 160,100 C160,133 133,160 100,160 C67,160 40,133 40,100 C40,67 67,40 100,40 Z" />
+                <path id="forma-corazon" fill="none" stroke="none"
+                    d="M100,172 C60,142 22,112 22,74 C22,47 44,28 69,28 C84,28 95,37 100,50 C105,37 116,28 131,28 C156,28 178,47 178,74 C178,112 140,142 100,172 Z" />
+            </svg>
+            <h2 class="te-amo">Te amo</h2>
+            <p class="nombre-final" data-nombre-mayus>STEFY</p>
+            <svg class="firma" viewBox="0 0 520 100" aria-label="Firma">
+                <text class="firma-txt" x="260" y="64" text-anchor="middle" data-firma>Tuyo, en todas las vidas</text>
+            </svg>
+            <p class="fechas-22">22 · 06 &nbsp;✦&nbsp; 22 · 09</p>
+            <div class="final-botones">
+                <button class="boton" id="releer" type="button">Leerla otra vez</button>
+                <a class="boton" href="../index.html">Volver al inicio</a>
+            </div>
+        </section>
+    </main>
+
+    <script src="../assets/js/config.js"></script>
+    <script src="../libs/gsap/gsap.min.js"></script>
+    <script src="../libs/gsap/ScrollTrigger.min.js"></script>
+    <script src="../libs/gsap/SplitText.min.js"></script>
+    <script src="../libs/gsap/DrawSVGPlugin.min.js"></script>
+    <script src="../libs/gsap/MorphSVGPlugin.min.js"></script>
+    <script src="../libs/gsap/MotionPathPlugin.min.js"></script>
+    <script src="../libs/gsap/Physics2DPlugin.min.js"></script>
+    <script src="../libs/lenis/lenis.min.js"></script>
+    <script src="../assets/js/dragon.js"></script>
+    <script src="../assets/js/cancion.js"></script>
+    <script>
+        (function () {
+            gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, MorphSVGPlugin, MotionPathPlugin, Physics2DPlugin);
+
+            const CFG = window.TE_AMO || {};
+            const NOMBRE = CFG.nombre || 'Stefy';
+            const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const $ = (s, c = document) => c.querySelector(s);
+            const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+
+            /* ── Nombre y firma desde config.js ── */
+            $$('[data-nombre]').forEach(el => el.textContent = NOMBRE);
+            $$('[data-nombre-mayus]').forEach(el => el.textContent = NOMBRE.toUpperCase());
+            if (CFG.firma) $$('[data-firma]').forEach(el => el.textContent = CFG.firma);
+
+            /* ── Dragón original compartido (assets/js/dragon.js) ── */
+            const dragon = Dragon.svg, aleteo = Dragon.aleteo;
+
+            /* ── Sello de cera con borde irregular ── */
+            (function () {
+                let d = '';
+                const n = 64;
+                for (let i = 0; i < n; i++) {
+                    const a = (i / n) * Math.PI * 2;
+                    const r = 50 + Math.sin(a * 7) * 1.8 + Math.sin(a * 13 + 1) * 1.3 + Math.cos(a * 3) * 1.6;
+                    d += (i ? 'L' : 'M') + (60 + Math.cos(a) * r).toFixed(1) + ' ' + (60 + Math.sin(a) * r).toFixed(1);
+                }
+                $('#sello-blob').setAttribute('d', d + 'Z');
+            })();
+
+            /* ══════════ CIELO: estrellas, aurora y brasas ══════════ */
+            const cielo = (function () {
+                const c = $('#cielo'), ctx = c.getContext('2d');
+                let W, H, estrellas = [], brasas = [], t = 0, ultimo = performance.now();
+                const estado = { aurora: 1, brasas: 0 };
+                function resize() {
+                    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                    W = innerWidth; H = innerHeight;
+                    c.width = W * dpr; c.height = H * dpr;
+                    c.style.width = W + 'px'; c.style.height = H + 'px';
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    estrellas = Array.from({ length: Math.round((W * H) / 4200) }, () => ({
+                        x: Math.random() * W, y: Math.random() * H,
+                        r: Math.random() * 1.25 + 0.2, f: Math.random() * 6.28, v: 0.4 + Math.random() * 1.4,
+                        c: Math.random() < 0.15 ? '232,200,122' : (Math.random() < 0.2 ? '140,230,210' : '255,250,235')
+                    }));
+                }
+                function nuevaBrasa() {
+                    return {
+                        x: Math.random() * W, y: H + 10, vy: -(18 + Math.random() * 40), vx: (Math.random() - 0.5) * 14,
+                        r: 0.7 + Math.random() * 1.8, vida: 0, max: 6 + Math.random() * 8, f: Math.random() * 6.28
+                    };
+                }
+                const bandas = [
+                    { col: '55,214,176', y: 0.2, a: 0.17, k: 0.0019, s: 0.35 },
+                    { col: '123,97,255', y: 0.28, a: 0.12, k: 0.0026, s: -0.45 },
+                    { col: '232,200,122', y: 0.15, a: 0.05, k: 0.0014, s: 0.25 }
+                ];
+                function aurora() {
+                    if (estado.aurora <= 0.01) return;
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    for (const b of bandas) {
+                        const base = H * b.y;
+                        ctx.beginPath();
+                        ctx.moveTo(0, 0);
+                        for (let x = 0; x <= W + 20; x += 20) {
+                            const y = base + Math.sin(x * b.k + t * b.s) * H * 0.06 + Math.sin(x * b.k * 2.4 - t * b.s * 0.7) * H * 0.03;
+                            ctx.lineTo(x, y);
+                        }
+                        ctx.lineTo(W + 20, 0);
+                        ctx.closePath();
+                        const g = ctx.createLinearGradient(0, 0, 0, base + H * 0.1);
+                        g.addColorStop(0, `rgba(${b.col},0)`);
+                        g.addColorStop(0.7, `rgba(${b.col},${b.a * estado.aurora})`);
+                        g.addColorStop(1, `rgba(${b.col},0)`);
+                        ctx.fillStyle = g;
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+                function frame(ahora) {
+                    const dt = Math.min((ahora - ultimo) / 1000, 0.05);
+                    ultimo = ahora;
+                    t += reducir ? dt * 0.2 : dt;
+                    ctx.clearRect(0, 0, W, H);
+                    for (const s of estrellas) {
+                        const a = 0.3 + 0.7 * Math.abs(Math.sin(t * s.v + s.f));
+                        ctx.fillStyle = `rgba(${s.c},${a * 0.8})`;
+                        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+                    }
+                    aurora();
+                    if (!reducir && estado.brasas > 0 && brasas.length < 46 * estado.brasas && Math.random() < 0.35) brasas.push(nuevaBrasa());
+                    for (let i = brasas.length - 1; i >= 0; i--) {
+                        const b = brasas[i];
+                        b.vida += dt; b.y += b.vy * dt; b.x += (b.vx + Math.sin(t * 2 + b.f) * 10) * dt;
+                        const k = b.vida / b.max;
+                        if (k >= 1) { brasas.splice(i, 1); continue; }
+                        const a = Math.sin(k * Math.PI) * (0.6 + 0.4 * Math.sin(t * 9 + b.f));
+                        ctx.fillStyle = `rgba(255,150,60,${a * 0.25})`;
+                        ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 3.2, 0, 6.283); ctx.fill();
+                        ctx.fillStyle = `rgba(255,214,140,${a})`;
+                        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.283); ctx.fill();
+                    }
+                    requestAnimationFrame(frame);
+                }
+                addEventListener('resize', resize);
+                resize();
+                requestAnimationFrame(frame);
+                return estado;
+            })();
+
+            /* ══════════ LENIS + SCROLLTRIGGER ══════════ */
+            const lenis = new Lenis({ autoRaf: false, lerp: 0.085 });
+            lenis.on('scroll', ScrollTrigger.update);
+            gsap.ticker.add((time) => lenis.raf(time * 1000));
+            gsap.ticker.lagSmoothing(0);
+            lenis.stop();
+            history.scrollRestoration = 'manual';
+            window.scrollTo(0, 0);
+
+            /* ══════════ INTRO ══════════ */
+            const mensajero = $('#dragon-mensajero');
+            mensajero.innerHTML = dragon();
+            const aleteoMensajero = aleteo(mensajero, 0.3);
+            let pulsoSello;
+
+            gsap.set('#sello', { xPercent: -50, yPercent: -50 });
+
+            document.fonts.ready.then(() => {
+                const nombreSplit = SplitText.create('.intro-nombre', { type: 'chars' });
+                const W = innerWidth, H = innerHeight;
+                const tl = gsap.timeline({ delay: 0.3 });
+                tl.from('.luna', { opacity: 0, scale: 0.8, duration: 2.2, ease: 'power2.out' }, 0)
+                  .from('.intro-pre', { opacity: 0, y: 18, letterSpacing: '0.9em', duration: 1.4, ease: 'power3.out' }, 0.2)
+                  .from(nombreSplit.chars, {
+                      opacity: 0, yPercent: 70, rotate: -14, filter: 'blur(12px)',
+                      stagger: 0.08, duration: 1.3, ease: 'power4.out'
+                  }, 0.6)
+                  .set(mensajero, { opacity: 1 }, 1.3)
+                  .to(mensajero, {
+                      duration: reducir ? 0.1 : 3.6, ease: 'sine.inOut',
+                      motionPath: {
+                          path: [
+                              { x: -260, y: H * 0.5 }, { x: W * 0.3, y: H * 0.26 },
+                              { x: W * 0.62, y: H * 0.1 }, { x: W + 280, y: -60 }
+                          ],
+                          curviness: 1.25
+                      }
+                  }, 1.3)
+                  .fromTo('#sobre',
+                      { y: -H * 0.32, x: -W * 0.08, scale: 0.25, opacity: 0, rotation: -28 },
+                      { y: 0, x: 0, scale: 1, opacity: 1, rotation: 0, duration: 2, ease: 'elastic.out(1, 0.5)' }, 2.3)
+                  .from('.intro-pista', { opacity: 0, y: 12, duration: 0.9 }, 3.6)
+                  .add(() => {
+                      aleteoMensajero.pause();
+                      pulsoSello = gsap.to('#sello', {
+                          scale: 1.08, filter: 'drop-shadow(0 0 16px rgba(255,120,80,0.85))',
+                          duration: 0.9, repeat: -1, yoyo: true, ease: 'sine.inOut'
+                      });
+                  });
+                if (reducir) tl.timeScale(6);
+            });
+
+            /* ── Abrir la carta ── */
+            $('#sello').addEventListener('click', abrir, { once: true });
+            function abrir() {
+                if (window.Cancion) window.Cancion.play();
+                if (pulsoSello) pulsoSello.kill();
+                gsap.killTweensOf('#sobre');
+                gsap.set('#sobre', { y: 0, x: 0, scale: 1, opacity: 1, rotation: 0 });
+                const tl = gsap.timeline({ onComplete: iniciarCarta });
+                tl.to('#sello', { scale: 1.18, filter: 'drop-shadow(0 0 26px rgba(255,140,90,1))', duration: 0.18, ease: 'power2.out' })
+                  .to('#sello', { scale: 1, duration: 0.12 })
+                  .addLabel('rompe')
+                  .to('.sello-l', { x: -46, y: 90, rotation: -40, svgOrigin: '40 60', opacity: 0, duration: 1, ease: 'power2.in' }, 'rompe')
+                  .to('.sello-r', { x: 44, y: 100, rotation: 34, svgOrigin: '80 60', opacity: 0, duration: 1, ease: 'power2.in' }, 'rompe')
+                  .to('.sobre-solapa', { rotateX: 180, duration: 0.9, ease: 'power2.inOut' }, 'rompe+=0.2')
+                  .set('.sobre-solapa', { zIndex: 1 }, 'rompe+=0.65')
+                  .to('.sobre-carta', { yPercent: -62, duration: 1.1, ease: 'power3.out' }, 'rompe+=0.95')
+                  .to('.intro-pista, .intro-titulo', { opacity: 0, y: -20, duration: 0.6 }, '<')
+                  .to('#sobre', { scale: 1.35, y: '14vh', duration: 1.1, ease: 'power2.in' }, '>-0.15')
+                  .to('#intro', { opacity: 0, filter: 'blur(8px)', duration: 0.9, ease: 'power1.in' }, '<+0.4')
+                  .to(cielo, { aurora: 0.45, brasas: 1, duration: 2 }, '<');
+                if (reducir) tl.timeScale(4);
+            }
+
+            /* ══════════ CARTA ══════════ */
+            function iniciarCarta() {
+                $('#intro').remove();
+                aleteoMensajero.kill();
+                document.body.classList.remove('intro-activa');
+                window.scrollTo(0, 0);
+                lenis.start();
+                if (!reducir) setInterval(petaloCae, 1100);
+
+                /* Hojas: aparecen y se dibuja el marco */
+                $$('.hoja').forEach((hoja, i) => {
+                    ['tl', 'tr', 'bl', 'br'].forEach(pos => {
+                        hoja.insertAdjacentHTML('beforeend',
+                            `<svg class="esquina ${pos}" viewBox="0 0 58 58" aria-hidden="true">
+                                <path d="M6 54 C6 26 26 6 54 6"/><path d="M16 54 C16 33 33 16 54 16"/>
+                                <path d="M6 54 C10 46 16 42 24 42"/><path d="M54 6 C46 10 42 16 42 24"/>
+                                <circle class="punto" cx="11" cy="11" r="2.6"/></svg>`);
+                    });
+                    const tl = gsap.timeline({ scrollTrigger: { trigger: hoja, start: 'top 88%' } });
+                    tl.from(hoja, { y: 90, rotateX: 12, transformPerspective: 1400, transformOrigin: '50% 0%', opacity: 0, duration: 1.2, ease: 'power3.out' })
+                      .from($$('.marco .m-t, .marco .m-b', hoja), { scaleX: 0, duration: 1.1, ease: 'power2.inOut' }, '-=0.7')
+                      .from($$('.marco .m-r, .marco .m-l', hoja), { scaleY: 0, duration: 1.1, ease: 'power2.inOut' }, '<')
+                      .from($$('.esquina path', hoja), { drawSVG: 0, duration: 1.2, stagger: 0.04, ease: 'power2.out' }, '<')
+                      .from($$('.esquina .punto', hoja), { scale: 0, transformOrigin: '50% 50%', duration: 0.5, ease: 'back.out(3)' }, '-=0.6');
+                    if (i === 0) {
+                        const saludo = SplitText.create('.saludo', { type: 'chars' });
+                        tl.from('.fecha', { opacity: 0, x: 20, duration: 0.8 }, 0.5)
+                          .from(saludo.chars, { opacity: 0, y: 24, rotate: -10, filter: 'blur(6px)', stagger: 0.045, duration: 0.9, ease: 'power3.out' }, 0.6);
+                    }
+                });
+
+                /* Párrafos: líneas que suben desde una máscara */
+                $$('.parrafo').forEach(p => {
+                    SplitText.create(p, {
+                        type: 'lines', mask: 'lines', autoSplit: true,
+                        onSplit(self) {
+                            return gsap.from(self.lines, {
+                                yPercent: 105, opacity: 0, duration: 1.05, ease: 'power3.out', stagger: 0.09,
+                                scrollTrigger: { trigger: p, start: 'top 84%' }
+                            });
+                        }
+                    });
+                });
+                $$('.marca').forEach(m => ScrollTrigger.create({
+                    trigger: m, start: 'top 72%', once: true,
+                    onEnter: () => setTimeout(() => m.classList.add('vista'), 500)
+                }));
+
+                ajustarViewBox();
+                escena22();
+                escenaVuelo();
+                escenaPetalos();
+                escenaFinal();
+                ScrollTrigger.refresh();
+            }
+
+            /* SVGs de escena: en celular vertical se recorta el encuadre */
+            function ajustarViewBox() {
+                const vertical = innerWidth / innerHeight < 0.9;
+                $$('.escena-svg').forEach(s => s.setAttribute('viewBox', vertical ? '200 0 600 600' : '0 0 1000 600'));
+            }
+
+            /* ── Escena 1: dos estrellas, un 22 ── */
+            function escena22() {
+                const enRuta = (ruta) => ({ path: ruta, align: ruta, alignOrigin: [0.5, 0.5] });
+                gsap.set('#estrella-a', { motionPath: { ...enRuta('#ruta-a'), start: 0, end: 0 } });
+                gsap.set('#estrella-b', { motionPath: { ...enRuta('#ruta-b'), start: 0, end: 0 } });
+                const tl = gsap.timeline({
+                    defaults: { ease: 'none' },
+                    scrollTrigger: { trigger: '#escena-22', start: 'top top', end: '+=230%', pin: true, scrub: 1 }
+                });
+                tl.from('#escena-22 .escena-stage', { opacity: 0, duration: 0.4 })
+                  .to('#estrella-a', { motionPath: enRuta('#ruta-a'), duration: 3, ease: 'power1.inOut' }, 0.2)
+                  .to('#estrella-b', { motionPath: enRuta('#ruta-b'), duration: 3, ease: 'power1.inOut' }, 0.2)
+                  .from('#rastro-a, #rastro-b', { drawSVG: 0, duration: 3, ease: 'power1.inOut' }, 0.2)
+                  .to('#escena-22 .etiqueta', { opacity: 0, duration: 0.5 }, 3)
+                  .to('#rastro-a, #rastro-b', { opacity: 0, duration: 0.8 }, 3.2)
+                  .from('#corazon-22', { drawSVG: '50% 50%', duration: 2, ease: 'power2.inOut' }, 3.1)
+                  .to('#estrella-a .estrella-halo, #estrella-b .estrella-halo', { scale: 2.4, transformOrigin: '50% 50%', opacity: 0, duration: 1 }, 3.4)
+                  .from('#num-22', { opacity: 0, scale: 0.5, transformOrigin: '50% 50%', duration: 1.3, ease: 'back.out(1.8)' }, 4)
+                  .to('#estrella-a .estrella-nucleo, #estrella-b .estrella-nucleo', { opacity: 0, duration: 0.6 }, 4)
+                  .from('#escena-22 .linea', { opacity: 0, y: 24, stagger: 0.5, duration: 0.9 }, 4.6)
+                  .to({}, { duration: 0.8 });
+            }
+
+            /* ── Escena 2: el dragón se dibuja y vuela ── */
+            function escenaVuelo() {
+                const g = $('#dragon-vuelo');
+                g.innerHTML = `<g transform="translate(-120 -60)">${dragon('trazo')}</g>`;
+                const alas = aleteo(g, 0.28).pause(0);
+                const ruta = { path: '#ruta-vuelo', align: '#ruta-vuelo', alignOrigin: [0.5, 0.5] };
+                gsap.set(g, { motionPath: { ...ruta, start: 0, end: 0 }, scale: 1.7, transformOrigin: '50% 50%' });
+                const tl = gsap.timeline({
+                    defaults: { ease: 'none' },
+                    scrollTrigger: {
+                        trigger: '#escena-vuelo', start: 'top top', end: '+=280%', pin: true, scrub: 1,
+                        onUpdate: (st) => {
+                            const vuela = st.progress > 0.42 && st.progress < 0.97;
+                            if (vuela && alas.paused()) alas.play();
+                            else if (!vuela && !alas.paused()) { alas.pause(); gsap.to(alas, { time: 0, duration: 0.25 }); }
+                        }
+                    }
+                });
+                tl.from('#escena-vuelo .escena-stage', { opacity: 0, duration: 0.3 })
+                  .from($$('.trazo', g), { drawSVG: 0, duration: 2.2, stagger: 0.25, ease: 'power1.inOut' }, 0.1)
+                  .to($$('.trazo', g), { fillOpacity: 0.95, duration: 0.8 }, '>-0.3')
+                  .to($('.ojo', g), { opacity: 1, duration: 0.3 }, '<+0.3')
+                  .from('#escena-vuelo .linea', { opacity: 0, y: 24, stagger: 0.4, duration: 0.8 }, '<')
+                  .to(g, { motionPath: { ...ruta, autoRotate: true }, scale: 1.1, duration: 4.5, ease: 'power1.inOut' }, '+=0.3')
+                  .from('#rastro-vuelo', { drawSVG: 0, duration: 4.5, ease: 'power1.inOut' }, '<')
+                  .to('#rastro-vuelo', { opacity: 0.25, duration: 0.6 })
+                  .to({}, { duration: 0.4 });
+            }
+
+            /* ── Escena 3: pétalos de cempasúchil forman un corazón ── */
+            function escenaPetalos() {
+                const cont = $('#petalos-corazon');
+                const N = reducir ? 40 : 84;
+                const colores = ['#f6a21a', '#ff8c1a', '#ffb83d', '#e8731a', '#ffc94d'];
+                let html = '';
+                for (let i = 0; i < N; i++) {
+                    html += `<ellipse rx="${7 + Math.random() * 4}" ry="${3.2 + Math.random() * 1.6}" fill="${colores[i % colores.length]}" opacity="0.95"/>`;
+                }
+                cont.innerHTML = html;
+                const petalos = $$('ellipse', cont);
+                const tl = gsap.timeline({
+                    defaults: { ease: 'none' },
+                    scrollTrigger: { trigger: '#escena-petalos', start: 'top top', end: '+=230%', pin: true, scrub: 1.2 }
+                });
+                tl.from('#escena-petalos .escena-stage', { opacity: 0, duration: 0.3 });
+                petalos.forEach((p, i) => {
+                    const t = (i / N) * Math.PI * 2;
+                    const hx = 500 + 16 * Math.pow(Math.sin(t), 3) * 14;
+                    const hy = 262 - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 14;
+                    const dx = 48 * Math.pow(Math.sin(t), 2) * Math.cos(t);
+                    const dy = 13 * Math.sin(t) - 10 * Math.sin(2 * t) - 6 * Math.sin(3 * t) - 4 * Math.sin(4 * t);
+                    const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+                    gsap.set(p, {
+                        x: gsap.utils.random(-150, 1150), y: gsap.utils.random(-120, 720),
+                        rotation: gsap.utils.random(0, 360), transformOrigin: '50% 50%', opacity: 0
+                    });
+                    tl.to(p, { opacity: 0.95, duration: 0.4 }, 0.1 + Math.random() * 0.4)
+                      .to(p, { x: hx, y: hy, rotation: ang, duration: 2.4, ease: 'power2.inOut' }, 0.4 + (i / N) * 1.2);
+                });
+                tl.from('#vela', { opacity: 0, y: 30, duration: 1 }, 3.2)
+                  .from('#escena-petalos .linea', { opacity: 0, y: 24, stagger: 0.5, duration: 0.9 }, 3.6)
+                  .to({}, { duration: 0.8 });
+                if (!reducir) gsap.to('.vela-llama', { scaleY: 1.15, scaleX: 0.9, transformOrigin: '50% 100%', duration: 0.18, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+            }
+
+            /* ── Final: el círculo se vuelve corazón ── */
+            function escenaFinal() {
+                const teAmo = SplitText.create('.te-amo', { type: 'chars' });
+                const tl = gsap.timeline({ scrollTrigger: { trigger: '#final', start: 'top 62%', once: true } });
+                tl.from('#forma', { scale: 0, transformOrigin: '50% 50%', duration: 0.9, ease: 'back.out(2.2)' })
+                  .to('#forma', { morphSVG: '#forma-corazon', duration: 1.3, ease: 'power2.inOut' }, '+=0.1')
+                  .add(estallido, '-=0.25')
+                  .from(teAmo.chars, { opacity: 0, y: 30, rotate: -12, filter: 'blur(8px)', stagger: 0.09, duration: 1.1, ease: 'power3.out' }, '-=0.2')
+                  .from('.nombre-final', { opacity: 0, letterSpacing: '1.2em', duration: 1.4, ease: 'power3.out' }, '-=0.6')
+                  .to('.firma-txt', { strokeDashoffset: 0, duration: 3, ease: 'power1.inOut' }, '-=0.5')
+                  .to('.firma-txt', { fill: '#e8c87a', duration: 1.2 }, '-=0.9')
+                  .from('.fechas-22', { opacity: 0, y: 10, duration: 0.8 }, '-=0.6')
+                  .from('.final-botones', { opacity: 0, y: 20, duration: 0.8 }, '-=0.3')
+                  .add(() => gsap.to('#forma', { scale: 1.07, transformOrigin: '50% 50%', duration: 0.55, repeat: -1, yoyo: true, ease: 'sine.inOut' }));
+            }
+            function estallido() {
+                if (reducir) return;
+                const final = $('#final'), cor = $('.corazon-final');
+                const rf = final.getBoundingClientRect(), rc = cor.getBoundingClientRect();
+                const cx = rc.left - rf.left + rc.width / 2, cy = rc.top - rf.top + rc.height / 2;
+                const colores = ['#f6a21a', '#ff8c1a', '#ffc94d', '#e0413a', '#f3d98f'];
+                for (let i = 0; i < 46; i++) {
+                    const p = document.createElement('i');
+                    p.className = 'chispa';
+                    p.style.background = colores[i % colores.length];
+                    final.appendChild(p);
+                    gsap.set(p, { x: cx, y: cy, rotation: Math.random() * 360 });
+                    gsap.to(p, {
+                        duration: 2.6, ease: 'none',
+                        physics2D: { velocity: gsap.utils.random(260, 620), angle: gsap.utils.random(200, 340), gravity: 520 },
+                        rotation: '+=' + gsap.utils.random(-540, 540),
+                        onComplete: () => p.remove()
+                    });
+                    gsap.to(p, { opacity: 0, duration: 0.8, delay: 1.8 });
+                }
+            }
+
+            /* Pétalos que caen mientras se lee */
+            function petaloCae() {
+                if (document.hidden) return;
+                const box = $('#petalos');
+                const p = document.createElement('i');
+                p.className = 'petalo';
+                const s = 9 + Math.random() * 10;
+                p.style.width = s + 'px';
+                p.style.height = s * 0.62 + 'px';
+                p.style.background = gsap.utils.random(['#f6a21a', '#ff8c1a', '#ffb83d', '#e8731a']);
+                box.appendChild(p);
+                const x = Math.random() * innerWidth;
+                gsap.set(p, { x, y: -30, rotation: Math.random() * 360, opacity: 0.85 });
+                gsap.to(p, { y: innerHeight + 40, duration: 9 + Math.random() * 6, ease: 'none', onComplete: () => p.remove() });
+                gsap.to(p, { x: x + gsap.utils.random(-140, 140), rotation: '+=' + gsap.utils.random(200, 520), duration: 3.5, ease: 'sine.inOut', yoyo: true, repeat: 3 });
+            }
+
+            $('#releer').addEventListener('click', () => lenis.scrollTo(0, { duration: 3.5 }));
+
+            let ancho = innerWidth;
+            addEventListener('resize', () => {
+                if (Math.abs(innerWidth - ancho) < 40) return;
+                ancho = innerWidth;
+                ajustarViewBox();
+                ScrollTrigger.refresh();
+            });
+        })();
+    </script>
+</body>
+
+</html>

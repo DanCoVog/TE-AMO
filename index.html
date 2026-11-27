@@ -267,6 +267,63 @@
             box-shadow: 0 4px 15px rgba(201, 163, 74, 0.3);
         }
 
+        /* ── TARJETAS NUEVAS ── */
+        .badge-nuevo {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            padding: 0.3rem 0.65rem;
+            border-radius: 20px;
+            background: linear-gradient(135deg, var(--dorado-lt), var(--dorado));
+            color: var(--negro);
+        }
+
+        .card-destacada {
+            grid-column: 1 / -1;
+            padding: 3rem 2rem;
+            background:
+                radial-gradient(ellipse 80% 120% at 50% 0%, rgba(74, 127, 165, 0.18), transparent 60%),
+                rgba(15, 17, 20, 0.7);
+            border-color: rgba(201, 163, 74, 0.3);
+        }
+
+        .card-destacada::before {
+            background: linear-gradient(135deg, var(--dorado-lt), var(--azul-lt), var(--verde-lt), var(--dorado-lt));
+            background-size: 300% 300%;
+            animation: bordeVivo 6s linear infinite;
+        }
+
+        @keyframes bordeVivo {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 300% 50%; }
+        }
+
+        .card-destacada .card-title { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+        .card-destacada .card-description { max-width: 460px; }
+        .card-destacada:hover .card-icon { animation: letterFloat 1.8s ease-in-out infinite; }
+
+        .card-dragon:hover .card-icon { animation: vuelaIcono 1.6s ease-in-out infinite; }
+
+        @keyframes vuelaIcono {
+            0%, 100% { transform: translate(0, 0) scale(1.15) rotate(-4deg); }
+            50% { transform: translate(6px, -10px) scale(1.15) rotate(6deg); }
+        }
+
+        .card-linternas:hover .card-icon { animation: subeLinterna 2s ease-in-out infinite; }
+
+        @keyframes subeLinterna {
+            0%, 100% { transform: translateY(0) scale(1.15); filter: drop-shadow(0 0 0 rgba(255, 165, 58, 0)); }
+            50% { transform: translateY(-10px) scale(1.15); filter: drop-shadow(0 0 14px rgba(255, 165, 58, 0.8)); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .card-destacada::before { animation: none; }
+        }
+
         /* ── TARJETA BLOQUEADA ── */
         .card-locked {
             opacity: 0.65;
@@ -435,6 +492,86 @@
 
         <!-- REJILLA DE PÁGINAS (PORTALES) -->
         <main class="portal-grid">
+
+            <!-- NUEVA · DESTACADA: CARTA CON MOTION GRAPHICS -->
+            <a href="paginas/carta.html" class="card card-destacada">
+                <span class="badge-nuevo">Nuevo</span>
+                <div>
+                    <span class="card-icon">💌</span>
+                    <h2 class="card-title">En las danzas y en los sueños</h2>
+                    <p class="card-description">Un dragón cruza la luna con una carta sellada para ti. Rompe el sello, sube el volumen y léela despacio.</p>
+                </div>
+                <span class="card-btn">
+                    Abrir la carta
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-left: 2px;">
+                        <path d="M2.5 9.5L9.5 2.5M9.5 2.5H4M9.5 2.5V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+            </a>
+
+            <!-- NUEVA: LIBRO DE NUESTRA VIDA -->
+            <a href="paginas/libro.html" class="card card-libro">
+                <span class="badge-nuevo">Nuevo</span>
+                <div>
+                    <span class="card-icon">🕯️</span>
+                    <h2 class="card-title">El Libro de Nuestra Vida</h2>
+                    <p class="card-description">Nuestra historia en capítulos, entre velas, papel picado y flores de cempasúchil.</p>
+                </div>
+                <span class="card-btn">
+                    Abrir el libro
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-left: 2px;">
+                        <path d="M2.5 9.5L9.5 2.5M9.5 2.5H4M9.5 2.5V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+            </a>
+
+            <!-- NUEVA: VUELO DEL DRAGÓN -->
+            <a href="paginas/dragon.html" class="card card-dragon">
+                <span class="badge-nuevo">Nuevo</span>
+                <div>
+                    <span class="card-icon">🐉</span>
+                    <h2 class="card-title">Vuelo del Dragón</h2>
+                    <p class="card-description">Súbete y vuela del atardecer al amanecer. En el camino hay 22 razones por las que te amo.</p>
+                </div>
+                <span class="card-btn">
+                    Volar
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-left: 2px;">
+                        <path d="M2.5 9.5L9.5 2.5M9.5 2.5H4M9.5 2.5V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+            </a>
+
+            <!-- NUEVA: CULPA NUESTRA -->
+            <a href="paginas/culpa.html" class="card card-culpa">
+                <span class="badge-nuevo">Nuevo</span>
+                <div>
+                    <span class="card-icon">⚖️</span>
+                    <h2 class="card-title">Culpa Nuestra</h2>
+                    <p class="card-description">Un expediente con todos los cargos: culpa mía, culpa tuya y culpa nuestra. Tú das el veredicto.</p>
+                </div>
+                <span class="card-btn">
+                    Ver el expediente
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-left: 2px;">
+                        <path d="M2.5 9.5L9.5 2.5M9.5 2.5H4M9.5 2.5V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+            </a>
+
+            <!-- NUEVA: LINTERNAS DE DESEOS -->
+            <a href="paginas/linternas.html" class="card card-linternas">
+                <span class="badge-nuevo">Nuevo</span>
+                <div>
+                    <span class="card-icon">🏮</span>
+                    <h2 class="card-title">Linternas de Deseos</h2>
+                    <p class="card-description">Escribe un deseo y suéltalo al cielo. Ahí te esperan unos cuantos míos.</p>
+                </div>
+                <span class="card-btn">
+                    Pedir un deseo
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-left: 2px;">
+                        <path d="M2.5 9.5L9.5 2.5M9.5 2.5H4M9.5 2.5V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+            </a>
 
             <!-- TARJETA 1: LA CARTA -->
             <a href="paginas/primera.html" class="card card-carta">

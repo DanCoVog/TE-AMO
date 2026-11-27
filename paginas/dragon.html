@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vuelo del Dragón — 22 razones</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&family=Pinyon+Script&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../libs/lenis/lenis.css">
+    <link rel="stylesheet" href="../assets/css/comun.css">
+    <style>
+        :root {
+            --oro: #e8c87a;
+            --oro-lt: #f3d98f;
+            --turquesa: #5ff2cf;
+            --crema: #f6efe2;
+
+            --acento: #5ff2cf;
+            --acento-lt: #9ff7e2;
+            --fondo-ui: rgba(6, 12, 28, 0.72);
+            --texto: #f6efe2;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Jost', sans-serif;
+            color: var(--crema);
+            background: #050a1c;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        #recorrido { position: relative; z-index: 0; }
+
+        /* ══════════ EL MUNDO (fijo) ══════════ */
+        .mundo { position: fixed; inset: 0; overflow: hidden; z-index: 1; pointer-events: none; }
+        .mundo > * { position: absolute; }
+        .cielo { inset: 0; }
+        .cielo-noche { background: linear-gradient(180deg, #030716 0%, #0a1634 50%, #1b2c58 78%, #25386a 100%); }
+        .cielo-tarde { background: linear-gradient(180deg, #23285e 0%, #6a3478 28%, #c4497a 52%, #ff8f5e 70%, #ffc477 80%); }
+        .cielo-alba { background: linear-gradient(180deg, #2f3b86 0%, #7b6bb8 30%, #f08aa8 55%, #ffc89a 72%, #ffe6b8 82%); opacity: 0; }
+        #estrellas { inset: 0; width: 100%; height: 100%; opacity: 0; }
+        .aurora { inset: 0; opacity: 0; mix-blend-mode: screen; }
+        .aurora i {
+            position: absolute;
+            width: 90vw;
+            height: 34vh;
+            border-radius: 50%;
+            filter: blur(48px);
+            opacity: 0.55;
+        }
+        .aurora i:nth-child(1) { left: -10vw; top: 2vh; background: radial-gradient(closest-side, rgba(95, 242, 207, 0.85), transparent); }
+        .aurora i:nth-child(2) { left: 30vw; top: 10vh; background: radial-gradient(closest-side, rgba(123, 97, 255, 0.75), transparent); }
+        .aurora i:nth-child(3) { left: 55vw; top: -4vh; background: radial-gradient(closest-side, rgba(95, 242, 207, 0.6), transparent); }
+
+        .sol, .sol-alba {
+            left: 62vw;
+            top: 0;
+            width: 22vmin;
+            height: 22vmin;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fff7d6 0%, #ffd27a 45%, #ff9a52 100%);
+            box-shadow: 0 0 80px 30px rgba(255, 170, 90, 0.45), 0 0 220px 90px rgba(255, 120, 90, 0.2);
+        }
+        .sol-alba { left: 70vw; opacity: 0; }
+        .luna {
+            left: 74vw;
+            top: 0;
+            width: 15vmin;
+            height: 15vmin;
+            border-radius: 50%;
+            background: radial-gradient(circle at 38% 36%, #fffbe9, #e6dcbd 60%, #c3b58f);
+            box-shadow: 0 0 60px 16px rgba(243, 217, 143, 0.18);
+            opacity: 0;
+        }
+        .capa { left: 0; top: 0; height: 100%; }
+        .capa svg { position: absolute; left: 0; bottom: 0; display: block; overflow: visible; }
+        .montes svg path { fill: #1c1840; opacity: 0.9; }
+        .montes svg path.lejos { fill: #2a2156; opacity: 0.6; }
+        .mar {
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 24vh;
+            background:
+                repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 9px),
+                linear-gradient(180deg, rgba(14, 22, 52, 0.55), rgba(3, 6, 18, 0.96));
+            background-size: 100% 18px, 100% 100%;
+            animation: olas 3s linear infinite;
+        }
+        @keyframes olas { to { background-position: 0 18px, 0 0; } }
+        .rocas svg path { fill: #070b19; stroke: rgba(150, 190, 255, 0.12); stroke-width: 1; }
+        .nube {
+            position: absolute;
+            border-radius: 50%;
+            background:
+                radial-gradient(closest-side at 30% 60%, rgba(235, 235, 255, 0.55), transparent),
+                radial-gradient(closest-side at 55% 40%, rgba(235, 235, 255, 0.6), transparent),
+                radial-gradient(closest-side at 75% 62%, rgba(235, 235, 255, 0.5), transparent);
+            filter: blur(3px);
+        }
+        .nubes-frente .nube { filter: blur(7px); opacity: 0.8; }
+        #viento { inset: 0; width: 100%; height: 100%; }
+
+        .dragon-wrap {
+            left: 10vw;
+            top: 34vh;
+            width: clamp(190px, 30vw, 440px);
+        }
+        #dragon { width: 100%; overflow: visible; display: block; filter: drop-shadow(0 0 14px rgba(95, 242, 207, 0.35)); }
+        #dragon .cuerpo, #dragon .patas, #dragon .ala path {
+            fill: #070b16;
+            stroke: rgba(150, 240, 220, 0.6);
+            stroke-width: 1;
+            stroke-linejoin: round;
+        }
+        #dragon .ala-lejos path { fill: #0d1526; }
+        #dragon .ojo { fill: var(--turquesa); }
+        #fuego { inset: 0; }
+        .llama {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 11px;
+            height: 11px;
+            margin: -5.5px 0 0 -5.5px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fffbe0 0%, #ffd15c 35%, #ff7a1a 70%, rgba(255, 60, 0, 0) 100%);
+            box-shadow: 0 0 14px 4px rgba(255, 140, 40, 0.55);
+        }
+
+        /* ══════════ RAZONES ══════════ */
+        .razones { position: fixed; inset: 0; z-index: 3; pointer-events: none; perspective: 1200px; }
+        .razon {
+            position: absolute;
+            right: 7vw;
+            top: 50%;
+            margin-top: -110px;
+            width: min(440px, 44vw);
+            min-height: 220px;
+            padding: 2rem 2.2rem 2.2rem;
+            border-radius: 18px;
+            background: linear-gradient(160deg, rgba(10, 18, 40, 0.78), rgba(6, 10, 26, 0.88));
+            border: 1px solid rgba(232, 200, 122, 0.35);
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45), inset 0 0 40px rgba(95, 242, 207, 0.06);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            opacity: 0;
+        }
+        .razon::before, .razon::after {
+            content: 'ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ';
+            position: absolute;
+            right: 1.2rem;
+            font-size: 0.7rem;
+            letter-spacing: 0.4em;
+            color: rgba(232, 200, 122, 0.35);
+        }
+        .razon::before { top: 1rem; }
+        .razon::after { content: 'ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ'; bottom: 1rem; left: 1.2rem; right: auto; }
+        .razon-num {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 3.2rem;
+            line-height: 1;
+            color: var(--oro-lt);
+            text-shadow: 0 0 24px rgba(232, 200, 122, 0.45);
+        }
+        .razon-num small { font-size: 0.85rem; letter-spacing: 0.3em; color: var(--turquesa); margin-left: 0.6rem; vertical-align: middle; }
+        .razon-txt {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.25rem, 2.1vw, 1.55rem);
+            line-height: 1.45;
+            font-weight: 500;
+            margin-top: 0.8rem;
+            text-wrap: pretty;
+        }
+        .razon.ultima { border-color: rgba(95, 242, 207, 0.6); }
+        .razon.ultima .razon-txt { font-style: italic; font-size: clamp(1.5rem, 2.6vw, 1.9rem); color: var(--oro-lt); }
+
+        /* ══════════ INTRO, HUD Y FINAL ══════════ */
+        .intro {
+            position: fixed;
+            inset: 0;
+            z-index: 4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 15vh;
+            text-align: center;
+            pointer-events: none;
+        }
+        .intro .pre { font-family: 'Cinzel', serif; font-size: 0.8rem; letter-spacing: 0.5em; text-transform: uppercase; color: var(--oro-lt); }
+        .intro h1 {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: clamp(2.4rem, 7vw, 5rem);
+            letter-spacing: 0.06em;
+            line-height: 1.05;
+            margin-top: 0.4rem;
+            text-shadow: 0 6px 30px rgba(60, 10, 40, 0.6);
+        }
+        .intro p.sub { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(1.2rem, 2.6vw, 1.6rem); margin-top: 0.6rem; }
+        .intro p.sub span { font-family: 'Pinyon Script', cursive; font-style: normal; font-size: 1.5em; color: #fff1c9; }
+        .desliza {
+            position: fixed;
+            left: 50%;
+            bottom: 5vh;
+            z-index: 4;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.72rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            opacity: 0.85;
+            pointer-events: none;
+        }
+        .desliza-in { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+        .desliza i { width: 1px; height: 38px; background: linear-gradient(var(--crema), transparent); animation: baja 1.6s ease-in-out infinite; transform-origin: top; }
+        @keyframes baja { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+        .hud {
+            position: fixed;
+            top: 1.7rem;
+            right: 1.6rem;
+            z-index: 5;
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.25em;
+            color: var(--oro-lt);
+            background: var(--fondo-ui);
+            border: 1px solid rgba(232, 200, 122, 0.3);
+            padding: 0.55rem 1rem;
+            border-radius: 30px;
+            opacity: 0;
+        }
+        .barra { position: fixed; left: 0; right: 0; bottom: 0; height: 3px; z-index: 5; background: rgba(255, 255, 255, 0.08); }
+        .barra i { display: block; height: 100%; background: linear-gradient(90deg, var(--turquesa), var(--oro)); transform-origin: left; transform: scaleX(0); }
+
+        .final {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 9vh;
+            z-index: 4;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .final.activo { pointer-events: auto; }
+        .final h2 {
+            font-family: 'Pinyon Script', cursive;
+            font-weight: 400;
+            font-size: clamp(3rem, 9vw, 5.5rem);
+            line-height: 1.1;
+            color: #fff3d0;
+            text-shadow: 0 4px 30px rgba(180, 60, 90, 0.5);
+        }
+        .final .botones { display: flex; gap: 0.9rem; justify-content: center; flex-wrap: wrap; margin-top: 1.2rem; }
+        .boton {
+            font-family: 'Jost', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            text-decoration: none;
+            padding: 0.85rem 1.6rem;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            background: rgba(20, 20, 60, 0.35);
+            color: #fff;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            transition: background 0.3s, transform 0.3s;
+        }
+        .boton:hover { background: rgba(255, 255, 255, 0.9); color: #2a1b4a; transform: translateY(-2px); }
+
+        /* ══════════ CELULAR ══════════ */
+        @media (max-width: 760px), (max-aspect-ratio: 4/5) {
+            .dragon-wrap { left: 4vw; top: 16vh; width: 62vw; }
+            .razon {
+                right: auto;
+                left: 6vw;
+                top: auto;
+                bottom: 12vh;
+                margin-top: 0;
+                width: 88vw;
+                min-height: 0;
+                padding: 1.5rem 1.5rem 1.7rem;
+            }
+            .razon-num { font-size: 2.4rem; }
+            .intro { padding-top: 40vh; }
+            .hud { top: auto; bottom: 1.4rem; right: auto; left: 1rem; }
+            .final { bottom: 14vh; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="mundo" aria-hidden="true">
+        <div class="cielo cielo-noche"></div>
+        <canvas id="estrellas"></canvas>
+        <div class="aurora"><i></i><i></i><i></i></div>
+        <div class="cielo cielo-tarde"></div>
+        <div class="cielo cielo-alba"></div>
+        <div class="sol"></div>
+        <div class="sol-alba"></div>
+        <div class="luna"></div>
+        <div class="capa montes"></div>
+        <div class="mar"></div>
+        <div class="capa rocas"></div>
+        <div class="capa nubes-atras"></div>
+        <canvas id="viento"></canvas>
+        <div class="dragon-wrap"><svg id="dragon" viewBox="0 0 240 120"></svg></div>
+        <div id="fuego"></div>
+        <div class="capa nubes-frente"></div>
+    </div>
+
+    <a href="../index.html" class="back-btn">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M9.5 6H2.5M2.5 6L5.5 3M2.5 6L5.5 9" />
+        </svg>
+        Inicio
+    </a>
+
+    <header class="intro">
+        <p class="pre">Súbete, vamos a volar</p>
+        <h1>Vuelo del Dragón</h1>
+        <p class="sub">22 razones por las que te amo, <span data-nombre>Stefy</span></p>
+    </header>
+    <div class="desliza" aria-hidden="true"><div class="desliza-in">Desliza para volar<i></i></div></div>
+
+    <section class="razones" id="razones" aria-label="22 razones por las que te amo"></section>
+    <div class="hud" id="hud" aria-live="polite">Nº 00 / 22</div>
+    <div class="barra" aria-hidden="true"><i></i></div>
+
+    <section class="final" id="final">
+        <h2>Te amo, <span data-nombre>Stefy</span></h2>
+        <div class="botones">
+            <button class="boton" id="otraVez" type="button">Volver a volar</button>
+            <a class="boton" href="../index.html">Inicio</a>
+        </div>
+    </section>
+
+    <div id="recorrido"></div>
+
+    <script src="../assets/js/config.js"></script>
+    <script src="../libs/gsap/gsap.min.js"></script>
+    <script src="../libs/gsap/ScrollTrigger.min.js"></script>
+    <script src="../libs/gsap/MotionPathPlugin.min.js"></script>
+    <script src="../libs/lenis/lenis.min.js"></script>
+    <script src="../assets/js/dragon.js"></script>
+    <script src="../assets/js/cancion.js"></script>
+    <script>
+        (function () {
+            gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
+            const CFG = window.TE_AMO || {};
+            const NOMBRE = CFG.nombre || 'Stefy';
+            const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const $ = (s, c = document) => c.querySelector(s);
+            const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+            $$('[data-nombre]').forEach((el) => (el.textContent = NOMBRE));
+
+            const RAZONES = [
+                'Por tu risa, esa que no puedes controlar y que me contagia aunque esté de mal genio.',
+                'Porque me cuidas sin que te lo pida.',
+                'Por la botella de agua que siempre aparecía justo cuando la necesitaba.',
+                'Porque contigo las conversaciones se vuelven madrugadas.',
+                'Por cómo me escuchas: de verdad, sin afán.',
+                'Porque me haces querer ser mejor persona.',
+                'Porque con un “ya, para” me salvas de mí mismo.',
+                'Por tu calma, que apaga cualquier tormenta.',
+                'Porque bailamos sin música y aun así sale perfecto.',
+                'Porque contigo los días normales se vuelven bonitos.',
+                'Por cómo te brillan los ojos cuando algo te emociona.',
+                'Porque eres mi lugar tranquilo.',
+                'Porque los dos nacimos un 22, y eso tiene que significar algo.',
+                'Por las fotos bonitas que tenemos y por todas las que nos faltan.',
+                'Porque me entiendes incluso cuando no sé explicarme.',
+                'Porque eres más valiente de lo que tú misma crees.',
+                'Porque contigo hasta el silencio es cómodo.',
+                'Porque me haces reír como un niño.',
+                'Porque eres mi persona favorita para no hacer nada.',
+                'Porque cada vez que te veo me vuelvo a enamorar.',
+                'Porque quiero aprender a volar contigo, aunque a veces nos caigamos.',
+                'Porque eres tú. Y eso basta.',
+            ];
+            const N = RAZONES.length;
+            const romano = (n) => String(n).padStart(2, '0');
+            $('#razones').innerHTML = RAZONES.map((r, i) => `
+                <article class="razon ${i === N - 1 ? 'ultima' : ''}">
+                    <p class="razon-num">${romano(i + 1)}<small>/ 22</small></p>
+                    <p class="razon-txt">${r}</p>
+                </article>`).join('');
+            const cartas = $$('.razon');
+
+            /* ══════════ DRAGÓN ══════════ */
+            const dragonSvg = $('#dragon');
+            dragonSvg.innerHTML = Dragon.svg();
+            const alas = Dragon.aleteo(dragonSvg, 0.32);
+            if (!reducir) gsap.to('.dragon-wrap', { y: -16, duration: 1.7, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+
+            /* ══════════ CAPAS DEL PAISAJE ══════════ */
+            const T = N + 3; // 1 intro + 22 razones + 2 final
+            const anchos = { montes: 2.6, rocas: 5, 'nubes-atras': 6, 'nubes-frente': 9 };
+            function rnd(a, b) { return a + Math.random() * (b - a); }
+            function construirCapas() {
+                const W = innerWidth, H = innerHeight;
+                const mar = H * 0.24;
+                // Montañas lejanas
+                const wM = W * anchos.montes, hM = H * 0.36;
+                const sierra = (amp, base, fase) => {
+                    let d = `M0 ${hM}`;
+                    const f = [rnd(0.002, 0.004), rnd(0.006, 0.01), rnd(0.015, 0.025)], p = [rnd(0, 6), rnd(0, 6), rnd(0, 6)];
+                    for (let x = 0; x <= wM; x += 12) {
+                        const y = hM * base - amp * (Math.sin(x * f[0] + p[0] + fase) * 0.55 + Math.sin(x * f[1] + p[1]) * 0.3 + Math.sin(x * f[2] + p[2]) * 0.15);
+                        d += ` L${x} ${y.toFixed(1)}`;
+                    }
+                    return d + ` L${wM} ${hM} Z`;
+                };
+                $('.montes').style.width = wM + 'px';
+                $('.montes').innerHTML = `<svg width="${wM}" height="${hM}" style="bottom:${mar}px">
+                    <path class="lejos" d="${sierra(hM * 0.45, 0.42, 1)}"/><path d="${sierra(hM * 0.35, 0.62, 3)}"/></svg>`;
+                // Rocas en el mar
+                const wR = W * anchos.rocas, hR = H * 0.5;
+                let rocas = '';
+                for (let x = W * 0.5; x < wR; x += rnd(W * 0.18, W * 0.42)) {
+                    const ancho = rnd(40, 120), alto = rnd(H * 0.1, H * 0.34);
+                    const puntos = [[x - ancho / 2, hR]];
+                    const pasos = 5;
+                    for (let k = 0; k <= pasos; k++) {
+                        const px = x - ancho * 0.4 + (ancho * 0.8 * k) / pasos;
+                        const py = hR - alto + rnd(-alto * 0.12, alto * 0.12) + Math.abs(k - pasos / 2) * alto * 0.05;
+                        puntos.push([px, py]);
+                    }
+                    puntos.push([x + ancho / 2, hR]);
+                    rocas += `<path d="M${puntos.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join(' L')} Z"/>`;
+                }
+                $('.rocas').style.width = wR + 'px';
+                $('.rocas').innerHTML = `<svg width="${wR}" height="${hR}" style="bottom:${mar * 0.55}px">${rocas}</svg>`;
+                // Nubes
+                ['nubes-atras', 'nubes-frente'].forEach((cls) => {
+                    const capa = $('.' + cls);
+                    const w = W * anchos[cls];
+                    capa.style.width = w + 'px';
+                    let html = '';
+                    const frente = cls === 'nubes-frente';
+                    for (let x = rnd(W * 0.3, W * 0.8); x < w; x += rnd(W * (frente ? 0.5 : 0.25), W * (frente ? 1.1 : 0.6))) {
+                        const cw = frente ? rnd(320, 620) : rnd(160, 380);
+                        const top = frente ? rnd(H * 0.05, H * 0.75) : rnd(H * 0.05, H * 0.5);
+                        html += `<div class="nube" style="left:${x}px;top:${top}px;width:${cw}px;height:${cw * 0.36}px"></div>`;
+                    }
+                    capa.innerHTML = html;
+                });
+            }
+
+            /* ══════════ ESTRELLAS Y VIENTO ══════════ */
+            const lienzo = (function () {
+                const ce = $('#estrellas'), xe = ce.getContext('2d');
+                const cv = $('#viento'), xv = cv.getContext('2d');
+                let W, H, estrellas = [], rayas = [], t = 0, last = performance.now();
+                const estado = { velocidad: 0 };
+                function resize() {
+                    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+                    W = innerWidth; H = innerHeight;
+                    [ce, cv].forEach((c) => { c.width = W * dpr; c.height = H * dpr; c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0); });
+                    estrellas = Array.from({ length: Math.round((W * H) / 3800) }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.78, r: Math.random() * 1.3 + 0.2, f: Math.random() * 6.28, v: 0.5 + Math.random() * 1.5 }));
+                    rayas = Array.from({ length: 26 }, () => ({ x: Math.random() * W, y: Math.random() * H, l: 40 + Math.random() * 120, v: 0.6 + Math.random() }));
+                }
+                function frame(now) {
+                    const dt = Math.min((now - last) / 1000, 0.05); last = now; t += dt;
+                    xe.clearRect(0, 0, W, H);
+                    for (const s of estrellas) {
+                        xe.fillStyle = `rgba(255,250,235,${(0.3 + 0.7 * Math.abs(Math.sin(t * s.v + s.f))) * 0.85})`;
+                        xe.beginPath(); xe.arc(s.x, s.y, s.r, 0, 6.283); xe.fill();
+                    }
+                    xv.clearRect(0, 0, W, H);
+                    if (!reducir) {
+                        const v = 60 + estado.velocidad;
+                        xv.lineCap = 'round';
+                        for (const r of rayas) {
+                            r.x -= v * r.v * dt * 6;
+                            if (r.x + r.l < 0) { r.x = W + Math.random() * 200; r.y = Math.random() * H; }
+                            const a = Math.min(0.06 + estado.velocidad / 4000, 0.3);
+                            const g = xv.createLinearGradient(r.x, 0, r.x + r.l, 0);
+                            g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+                            xv.strokeStyle = g; xv.lineWidth = 1.2;
+                            xv.beginPath(); xv.moveTo(r.x, r.y); xv.lineTo(r.x + r.l, r.y); xv.stroke();
+                        }
+                    }
+                    requestAnimationFrame(frame);
+                }
+                addEventListener('resize', resize);
+                resize(); requestAnimationFrame(frame);
+                return estado;
+            })();
+
+            /* ══════════ LENIS + LÍNEA DE TIEMPO ══════════ */
+            $('#recorrido').style.height = T * 75 + 'vh';
+            const lenis = new Lenis({ autoRaf: false, lerp: 0.08 });
+            lenis.on('scroll', ScrollTrigger.update);
+            gsap.ticker.add((time) => lenis.raf(time * 1000));
+            gsap.ticker.lagSmoothing(0);
+            history.scrollRestoration = 'manual';
+            scrollTo(0, 0);
+
+            construirCapas();
+            const H = () => innerHeight, W = () => innerWidth;
+            let fuegoEncendido = false;
+
+            const tl = gsap.timeline({
+                defaults: { ease: 'none' },
+                scrollTrigger: {
+                    trigger: '#recorrido', start: 'top top', end: 'bottom bottom', scrub: 1.2,
+                    invalidateOnRefresh: true,
+                    onUpdate: (st) => {
+                        const v = st.getVelocity();
+                        lienzo.velocidad = Math.min(Math.abs(v), 3000);
+                        gsap.to('#dragon', { rotation: gsap.utils.clamp(-10, 12, v / 220), duration: 0.6, overwrite: 'auto' });
+                        alas.timeScale(1 + Math.min(Math.abs(v) / 1500, 1.4));
+                        $('.barra i').style.transform = `scaleX(${st.progress})`;
+                    }
+                }
+            });
+
+            // Paisaje que pasa (todo dura T)
+            Object.keys(anchos).forEach((cls) => {
+                tl.fromTo('.' + cls, { x: 0 }, { x: () => -(W() * anchos[cls] - W()), duration: T }, 0);
+            });
+            // Cielo: atardecer → noche → amanecer
+            tl.fromTo('.sol', { y: () => H() * 0.36 }, { y: () => H() * 0.82, duration: 7 }, 0)
+              .to('.sol', { opacity: 0, duration: 1.5 }, 5.5)
+              .to('.cielo-tarde', { opacity: 0, duration: 4 }, 5)
+              .to('#estrellas', { opacity: 1, duration: 4 }, 5)
+              .to('.aurora', { opacity: 1, duration: 3 }, 9)
+              .fromTo('.luna', { y: () => H() * 0.7, opacity: 0 }, { y: () => H() * 0.1, opacity: 1, duration: 8 }, 8)
+              .to('.aurora', { opacity: 0, duration: 3 }, 18)
+              .to('.luna', { opacity: 0, duration: 3 }, 19)
+              .to('#estrellas', { opacity: 0, duration: 4 }, 19)
+              .to('.cielo-alba', { opacity: 1, duration: 4 }, 19)
+              .fromTo('.sol-alba', { y: () => H() * 0.85, opacity: 0 }, { y: () => H() * 0.3, opacity: 1, duration: 5 }, 20);
+            if (!reducir) gsap.to('.aurora i', { x: () => gsap.utils.random(-120, 120), duration: 6, repeat: -1, yoyo: true, ease: 'sine.inOut', stagger: 1.2 });
+
+            // Intro
+            tl.to('.intro', { opacity: 0, y: () => -H() * 0.08, duration: 0.7 }, 0.15)
+              .to('.desliza', { opacity: 0, duration: 0.3 }, 0.1)
+              .to('.hud', { opacity: 1, duration: 0.4 }, 0.8);
+
+            // Las 22 razones
+            cartas.forEach((carta, i) => {
+                const s = 1 + i;
+                tl.fromTo(carta,
+                    { x: () => W() * 0.7, opacity: 0, rotationY: -35, scale: 0.9 },
+                    { x: 0, opacity: 1, rotationY: 0, scale: 1, duration: 0.38, ease: 'power2.out' }, s);
+                if (i < N - 1) {
+                    tl.to(carta, { x: () => -W() * 0.8, opacity: 0, rotationY: 30, scale: 0.9, duration: 0.34, ease: 'power2.in' }, s + 0.74);
+                } else {
+                    tl.to(carta, { y: () => -H() * 0.2, opacity: 0, scale: 0.85, duration: 0.5, ease: 'power2.in' }, s + 1.2);
+                }
+            });
+
+            // Final
+            tl.to('.hud', { opacity: 0, duration: 0.4 }, N + 1.5)
+              .fromTo('.final', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6 }, N + 1.9)
+              .to({}, { duration: 0.3 }, T - 0.3);
+
+            // Contador y fuego según el punto del viaje
+            gsap.ticker.add(() => {
+                const t = tl.time();
+                const idx = gsap.utils.clamp(0, N, Math.floor(t + 0.08));
+                $('#hud').textContent = `Nº ${String(idx).padStart(2, '0')} / 22`;
+                const enFinal = t > N + 1.55;
+                if (enFinal && !fuegoEncendido) encenderFuego();
+                if (!enFinal && fuegoEncendido && t < N + 1.3) apagarFuego();
+                $('#final').classList.toggle('activo', t > N + 2.2);
+            });
+
+            /* ══════════ CORAZÓN DE FUEGO ══════════ */
+            let llamas = [];
+            function encenderFuego() {
+                fuegoEncendido = true;
+                const r = dragonSvg.getBoundingClientRect();
+                const boca = { x: r.left + (r.width * Dragon.boca.x) / Dragon.ancho, y: r.top + (r.height * Dragon.boca.y) / Dragon.alto };
+                const esc = Math.min(innerWidth, innerHeight) * 0.011;
+                const cx = Math.min(boca.x + Math.max(innerWidth * 0.22, 170), innerWidth - 17 * esc - 16);
+                const cy = boca.y - innerHeight * 0.06;
+                const cuantas = reducir ? 30 : 76;
+                const caja = $('#fuego');
+                llamas.forEach((l) => l.remove());
+                llamas = [];
+                for (let i = 0; i < cuantas; i++) {
+                    const a = (i / cuantas) * Math.PI * 2;
+                    const hx = cx + 16 * Math.pow(Math.sin(a), 3) * esc;
+                    const hy = cy - (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * esc;
+                    const l = document.createElement('i');
+                    l.className = 'llama';
+                    caja.appendChild(l);
+                    llamas.push(l);
+                    gsap.set(l, { x: boca.x, y: boca.y, scale: 0.2, opacity: 0 });
+                    gsap.to(l, {
+                        motionPath: { path: [{ x: boca.x + (hx - boca.x) * 0.5 + gsap.utils.random(-30, 30), y: boca.y + gsap.utils.random(-50, 30) }, { x: hx, y: hy }], curviness: 1.4 },
+                        scale: gsap.utils.random(0.8, 1.4), opacity: 1, duration: reducir ? 0.2 : 1.1, ease: 'power2.out', delay: i * 0.012,
+                        onComplete: () => { if (!reducir) gsap.to(l, { scale: '*=0.7', opacity: 0.75, duration: gsap.utils.random(0.12, 0.25), repeat: -1, yoyo: true }); }
+                    });
+                }
+                gsap.fromTo('#dragon', { rotation: 0 }, { rotation: -6, duration: 0.25, yoyo: true, repeat: 1 });
+            }
+            function apagarFuego() {
+                fuegoEncendido = false;
+                llamas.forEach((l) => { gsap.killTweensOf(l); gsap.to(l, { opacity: 0, scale: 0, duration: 0.4, onComplete: () => l.remove() }); });
+                llamas = [];
+            }
+
+            /* ══════════ ENTRADA Y BOTONES ══════════ */
+            document.fonts.ready.then(() => {
+                const intro = gsap.timeline();
+                intro.from('.dragon-wrap', { x: () => -W() * 0.6, duration: reducir ? 0.1 : 2.4, ease: 'power3.out' })
+                     .from('.intro > *', { opacity: 0, y: 24, stagger: 0.18, duration: 1, ease: 'power3.out' }, 0.5)
+                     .from('.desliza-in', { opacity: 0, duration: 0.8 }, 1.6);
+            });
+            $('#otraVez').addEventListener('click', () => {
+                apagarFuego();
+                lenis.scrollTo(0, { duration: reducir ? 0.5 : 6, easing: (x) => 1 - Math.pow(1 - x, 3) });
+            });
+
+            let ancho = innerWidth;
+            addEventListener('resize', () => {
+                if (Math.abs(innerWidth - ancho) < 40) return;
+                ancho = innerWidth;
+                construirCapas();
+                ScrollTrigger.refresh();
+            });
+        })();
+    </script>
+</body>
+
+</html>

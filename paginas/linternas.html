@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linternas de deseos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&family=Pinyon+Script&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/comun.css">
+    <style>
+        :root {
+            --naranja: #ffa53a;
+            --oro: #ffd86b;
+            --crema: #fbf2df;
+
+            --acento: #ffa53a;
+            --acento-lt: #ffd08a;
+            --fondo-ui: rgba(10, 12, 32, 0.76);
+            --texto: #fbf2df;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; }
+        body {
+            font-family: 'Jost', sans-serif;
+            color: var(--crema);
+            overflow: hidden;
+            background: linear-gradient(180deg, #03061a 0%, #0b1238 38%, #2a1f55 62%, #3c2550 72%, #0a0d24 74%, #050716 100%);
+            -webkit-font-smoothing: antialiased;
+        }
+        #estrellas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        .colinas { position: fixed; left: 0; right: 0; top: calc(74vh - 12vh); height: 12vh; z-index: 1; pointer-events: none; }
+        .colinas svg { width: 100%; height: 100%; display: block; }
+        .lago {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 26vh;
+            z-index: 1;
+            overflow: hidden;
+            pointer-events: none;
+            background:
+                repeating-linear-gradient(180deg, rgba(255, 210, 150, 0.05) 0 1px, transparent 1px 7px),
+                linear-gradient(180deg, rgba(60, 37, 80, 0.55), rgba(5, 7, 22, 0.95));
+            animation: lagoOlas 4s linear infinite;
+        }
+        @keyframes lagoOlas { to { background-position: 0 14px, 0 0; } }
+        .reflejo {
+            position: absolute;
+            width: 10px;
+            height: 34px;
+            margin-left: -5px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse, rgba(255, 170, 70, 0.55), transparent 70%);
+            filter: blur(3px);
+        }
+
+        /* ── Linternas ── */
+        #cielo { position: fixed; inset: 0 0 26vh 0; z-index: 2; }
+        .linterna {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 34px;
+            height: 44px;
+            margin: -22px 0 0 -17px;
+            border: 0;
+            background: none;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .linterna:focus-visible { outline: 2px solid var(--oro); outline-offset: 6px; border-radius: 8px; }
+        .linterna .cuerpo {
+            position: absolute;
+            inset: 0;
+            border-radius: 44% 44% 30% 30% / 38% 38% 26% 26%;
+            background: radial-gradient(ellipse at 50% 78%, #fff3c9 0%, #ffbf5a 30%, #f07a1f 68%, #a93f16 100%);
+            box-shadow: 0 0 16px 5px rgba(255, 150, 50, 0.45), 0 0 50px 16px rgba(255, 120, 40, 0.16);
+            animation: brillo 2.6s ease-in-out infinite;
+        }
+        .linterna .cuerpo::before {
+            content: '';
+            position: absolute;
+            left: 18%;
+            right: 18%;
+            top: 0;
+            height: 12%;
+            border-radius: 50%;
+            background: rgba(120, 40, 10, 0.55);
+        }
+        .linterna .cuerpo::after {
+            content: '';
+            position: absolute;
+            left: 30%;
+            right: 30%;
+            bottom: -6%;
+            height: 16%;
+            border-radius: 0 0 50% 50%;
+            background: radial-gradient(ellipse at 50% 0%, #fff8d8, #ffb347 60%, transparent 75%);
+        }
+        .linterna.suya .cuerpo { background: radial-gradient(ellipse at 50% 78%, #fffbe6 0%, #ffe28a 32%, #e9a83a 70%, #9c5f14 100%); }
+        .linterna.suya .corazon {
+            position: absolute;
+            left: 50%;
+            top: 42%;
+            transform: translate(-50%, -50%);
+            font-size: 12px;
+            color: rgba(150, 30, 40, 0.55);
+            line-height: 1;
+        }
+        @keyframes brillo { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.18); } }
+
+        /* ── Encabezado ── */
+        .cabeza {
+            position: fixed;
+            top: 9vh;
+            left: 50%;
+            z-index: 3;
+            transform: translateX(-50%);
+            width: min(640px, 90vw);
+            text-align: center;
+            pointer-events: none;
+        }
+        .cabeza h1 { font-family: 'Pinyon Script', cursive; font-weight: 400; font-size: clamp(3rem, 9vw, 5.4rem); line-height: 1.1; color: #fff1cf; text-shadow: 0 0 30px rgba(255, 165, 58, 0.45); }
+        .cabeza p { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(1.05rem, 2.4vw, 1.3rem); opacity: 0.85; }
+        .cabeza .cuenta { font-family: 'Cinzel', serif; font-style: normal; font-size: 0.72rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--acento-lt); margin-top: 0.6rem; opacity: 0.8; }
+
+        /* ── Panel para escribir ── */
+        .panel {
+            position: fixed;
+            left: 50%;
+            bottom: 3vh;
+            z-index: 4;
+            transform: translateX(-50%);
+            width: min(560px, 92vw);
+            padding: 1.1rem 1.2rem 1.2rem;
+            border-radius: 20px;
+            background: var(--fondo-ui);
+            border: 1px solid rgba(255, 165, 58, 0.3);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        .panel label { padding-right: 4.5rem; display: block; font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--acento-lt); margin-bottom: 0.6rem; }
+        .panel .fila { display: flex; gap: 0.7rem; align-items: stretch; }
+        .panel textarea {
+            flex: 1;
+            resize: none;
+            height: 3.4rem;
+            padding: 0.7rem 0.9rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--crema);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.15rem;
+            line-height: 1.3;
+        }
+        .panel textarea::placeholder { color: rgba(251, 242, 223, 0.45); font-style: italic; }
+        .panel textarea:focus { outline: none; border-color: var(--naranja); background: rgba(255, 165, 58, 0.08); }
+        .soltar {
+            flex: none;
+            padding: 0 1.2rem;
+            border-radius: 12px;
+            border: 0;
+            cursor: pointer;
+            font-family: 'Jost', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #2a1300;
+            background: linear-gradient(135deg, #ffd08a, #ff9a2e);
+            box-shadow: 0 6px 20px rgba(255, 150, 50, 0.35);
+            transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+        }
+        .soltar:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(255, 150, 50, 0.5); }
+        .soltar:disabled { opacity: 0.45; cursor: default; }
+        .panel .estado { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.05rem; margin-top: 0.6rem; min-height: 1.4em; }
+        .panel .estado a { color: var(--acento-lt); font-style: normal; font-family: 'Jost', sans-serif; font-size: 0.82rem; margin-left: 0.4rem; }
+        .panel .contador { position: absolute; right: 1.2rem; top: 1.1rem; font-size: 0.7rem; opacity: 0.5; }
+
+        /* ── Nota al tocar una linterna ── */
+        .nota {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            z-index: 6;
+            width: min(380px, 86vw);
+            padding: 1.8rem 1.6rem 1.5rem;
+            border-radius: 14px;
+            text-align: center;
+            color: #3a2418;
+            background: radial-gradient(ellipse at 30% 20%, #fff8e8, #f6e6c4 70%, #ead3a5);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 60px rgba(255, 170, 70, 0.25);
+            opacity: 0;
+            visibility: hidden;
+        }
+        .nota .de { font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase; color: #a0521c; }
+        .nota .deseo { font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; line-height: 1.4; font-weight: 600; margin: 0.7rem 0; }
+        .nota .cuando { font-size: 0.75rem; opacity: 0.6; }
+        .nota button {
+            margin-top: 1rem;
+            font-family: 'Jost', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 0.6rem 1.3rem;
+            border-radius: 30px;
+            border: 1px solid rgba(160, 82, 28, 0.45);
+            background: transparent;
+            color: #a0521c;
+            cursor: pointer;
+        }
+        .velo { position: fixed; inset: 0; z-index: 5; background: rgba(3, 5, 15, 0.45); opacity: 0; visibility: hidden; }
+        .chispita { position: fixed; z-index: 3; width: 4px; height: 4px; border-radius: 50%; background: #ffe2a0; box-shadow: 0 0 8px 2px rgba(255, 170, 70, 0.7); pointer-events: none; left: 0; top: 0; }
+
+        .cancion { bottom: auto; top: 1.4rem; }
+        .cancion .cancion-panel { bottom: auto; top: 72px; transform-origin: top right; }
+
+        @media (max-width: 600px) {
+            .cabeza { top: 11vh; }
+            .panel .fila { flex-direction: column; }
+            .soltar { padding: 0.85rem; }
+            .cancion { top: 1rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .lago, .linterna .cuerpo { animation: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="estrellas" aria-hidden="true"></canvas>
+    <div class="colinas" aria-hidden="true">
+        <svg viewBox="0 0 1000 100" preserveAspectRatio="none">
+            <path d="M0 100 L0 62 C 80 40, 160 30, 240 52 C 320 72, 380 30, 470 26 C 560 22, 620 60, 700 58 C 780 56, 840 20, 920 34 C 960 40, 985 50, 1000 54 L1000 100 Z" fill="#0b0d26" />
+            <path d="M0 100 L0 80 C 120 66, 220 74, 330 82 C 440 90, 520 70, 640 74 C 760 78, 860 88, 1000 76 L1000 100 Z" fill="#070918" />
+        </svg>
+    </div>
+    <div class="lago" id="lago" aria-hidden="true"></div>
+    <div id="cielo" aria-label="Cielo de linternas"></div>
+
+    <a href="../index.html" class="back-btn">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M9.5 6H2.5M2.5 6L5.5 3M2.5 6L5.5 9" />
+        </svg>
+        Inicio
+    </a>
+
+    <header class="cabeza">
+        <h1>Linternas de deseos</h1>
+        <p>Cada luz es un deseo. Las doradas son mías, para ti, <span data-nombre>Stefy</span>.</p>
+        <p class="cuenta" id="cuenta"></p>
+    </header>
+
+    <form class="panel" id="panel" autocomplete="off">
+        <label for="deseo">Escribe un deseo y suéltalo al cielo</label>
+        <span class="contador" id="contador">0 / 140</span>
+        <div class="fila">
+            <textarea id="deseo" maxlength="140" placeholder="Deseo que…" required></textarea>
+            <button class="soltar" id="soltar" type="submit" disabled>Soltar linterna</button>
+        </div>
+        <p class="estado" id="estado" aria-live="polite"></p>
+    </form>
+
+    <div class="velo" id="velo"></div>
+    <div class="nota" id="nota" role="dialog" aria-modal="true" aria-labelledby="notaDe">
+        <p class="de" id="notaDe"></p>
+        <p class="deseo" id="notaDeseo"></p>
+        <p class="cuando" id="notaCuando"></p>
+        <button type="button" id="cerrarNota">Cerrar</button>
+    </div>
+
+    <script src="../assets/js/config.js"></script>
+    <script src="../libs/gsap/gsap.min.js"></script>
+    <script src="../libs/gsap/MotionPathPlugin.min.js"></script>
+    <script src="../assets/js/cancion.js"></script>
+    <script>
+        (function () {
+            gsap.registerPlugin(MotionPathPlugin);
+            const CFG = window.TE_AMO || {};
+            const NOMBRE = CFG.nombre || 'Stefy';
+            const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const $ = (s, c = document) => c.querySelector(s);
+            const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+            $$('[data-nombre]').forEach((el) => (el.textContent = NOMBRE));
+
+            const KEY = 'teamo-linternas';
+            const SUYOS = [
+                'Que nunca te falte una razón para reírte así.',
+                'Que todos tus 22 de septiembre sean conmigo.',
+                'Que sigamos bailando sin música.',
+                'Que cumplas cada sueño que me cuentas a medianoche.',
+                'Que siempre sepas lo mucho que te amo.',
+                'Que tengamos mil miradores más.',
+                'Que el miedo nunca te gane.',
+                'Que nuestra historia necesite muchos libros.',
+                'Que me sigas cuidando, y yo a ti.',
+                'Que el 22 siempre nos recuerde que esto era para nosotros.',
+            ];
+            const leer = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
+            const guardar = (lista) => localStorage.setItem(KEY, JSON.stringify(lista.slice(-60)));
+
+            /* Posición estable para cada linterna (pseudoaleatorio con semilla) */
+            function azar(semilla) {
+                let s = semilla * 9301 + 49297;
+                return () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+            }
+            function lugar(i) {
+                const r = azar(i + 7);
+                r(); r();
+                return { x: 0.05 + r() * 0.9, y: 0.06 + r() * 0.84 };
+            }
+
+            const cielo = $('#cielo'), lago = $('#lago');
+            function crearLinterna(datos, i) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'linterna' + (datos.suya ? ' suya' : '');
+                b.setAttribute('aria-label', (datos.suya ? 'Deseo mío para ti: ' : 'Tu deseo: ') + datos.texto);
+                b.innerHTML = `<span class="cuerpo">${datos.suya ? '<span class="corazon">♥</span>' : ''}</span>`;
+                b.addEventListener('click', () => abrirNota(datos));
+                cielo.appendChild(b);
+                const ref = document.createElement('i');
+                ref.className = 'reflejo';
+                lago.appendChild(ref);
+                b._reflejo = ref;
+                return b;
+            }
+            function ubicar(b, pos) {
+                const W = cielo.clientWidth, H = cielo.clientHeight;
+                const esc = 0.42 + pos.y * 0.6;
+                gsap.set(b, { x: pos.x * W, y: pos.y * H, scale: esc });
+                b._pos = pos;
+                gsap.set(b._reflejo, { left: pos.x * W, top: (1 - pos.y) * lago.clientHeight * 0.75 + 6, scale: esc, opacity: 0.25 + pos.y * 0.4 });
+            }
+            function flotar(b) {
+                if (reducir) return;
+                gsap.to(b, { y: '+=' + gsap.utils.random(-14, -6), x: '+=' + gsap.utils.random(-8, 8), rotation: gsap.utils.random(-5, 5), duration: gsap.utils.random(2.5, 4.5), repeat: -1, yoyo: true, ease: 'sine.inOut' });
+            }
+
+            let linternas = [];
+            function pintarTodas() {
+                linternas.forEach((b) => { gsap.killTweensOf(b); b._reflejo.remove(); b.remove(); });
+                const todas = SUYOS.map((t) => ({ texto: t, suya: true })).concat(leer());
+                linternas = todas.map((d, i) => {
+                    const b = crearLinterna(d, i);
+                    ubicar(b, lugar(i));
+                    return b;
+                });
+                actualizarCuenta();
+                return linternas;
+            }
+            function actualizarCuenta() {
+                const n = leer().length;
+                $('#cuenta').textContent = n ? `${n} ${n === 1 ? 'deseo tuyo' : 'deseos tuyos'} en nuestro cielo` : 'Suelta la primera';
+            }
+
+            /* ── Nota ── */
+            function abrirNota(d) {
+                $('#notaDe').textContent = d.suya ? 'Un deseo mío, para ti' : 'Tu deseo';
+                $('#notaDeseo').textContent = d.texto;
+                $('#notaCuando').textContent = d.fecha ? `Soltado el ${d.fecha}` : '';
+                gsap.to('#velo', { autoAlpha: 1, duration: 0.3 });
+                gsap.fromTo('#nota', { autoAlpha: 0, xPercent: -50, yPercent: -40, scale: 0.9 }, { autoAlpha: 1, xPercent: -50, yPercent: -50, scale: 1, duration: 0.5, ease: 'back.out(1.6)' });
+                $('#cerrarNota').focus();
+            }
+            function cerrarNota() {
+                gsap.to('#velo', { autoAlpha: 0, duration: 0.3 });
+                gsap.to('#nota', { autoAlpha: 0, yPercent: -44, duration: 0.3 });
+            }
+            $('#cerrarNota').addEventListener('click', cerrarNota);
+            $('#velo').addEventListener('click', cerrarNota);
+            addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarNota(); });
+
+            /* ── Escribir y soltar ── */
+            const txt = $('#deseo'), btn = $('#soltar');
+            txt.addEventListener('input', () => {
+                btn.disabled = !txt.value.trim();
+                $('#contador').textContent = `${txt.value.length} / 140`;
+            });
+            txt.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!btn.disabled) $('#panel').requestSubmit(); } });
+
+            $('#panel').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const texto = txt.value.trim();
+                if (!texto) return;
+                const fecha = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+                const lista = leer();
+                lista.push({ texto, fecha });
+                guardar(lista);
+                actualizarCuenta();
+                txt.value = '';
+                btn.disabled = true;
+                $('#contador').textContent = '0 / 140';
+
+                const datos = { texto, fecha };
+                const i = SUYOS.length + lista.length - 1;
+                const b = crearLinterna(datos, i);
+                linternas.push(b);
+                const destino = lugar(i);
+                const W = cielo.clientWidth, H = cielo.clientHeight;
+                const pr = $('#panel').getBoundingClientRect();
+                const inicio = { x: W / 2, y: Math.min(pr.top - 40, H + 40) };
+                const fin = { x: destino.x * W, y: destino.y * H };
+                const esc = 0.42 + destino.y * 0.6;
+                gsap.set(b, { x: inicio.x, y: inicio.y, scale: 2.2, opacity: 0 });
+                gsap.set(b._reflejo, { opacity: 0 });
+                const dur = reducir ? 0.6 : 7;
+                const tl = gsap.timeline({ onComplete: () => { b._pos = destino; ubicar(b, destino); flotar(b); actualizarCuenta(); } });
+                tl.to(b, { opacity: 1, duration: 0.6 })
+                  .fromTo($('.cuerpo', b), { filter: 'brightness(0.3)' }, { filter: 'brightness(1.3)', duration: 1, ease: 'power2.out' }, 0.2)
+                  .add(() => chispas(inicio), 0.6)
+                  .to(b, {
+                      motionPath: {
+                          path: [
+                              { x: inicio.x + gsap.utils.random(-80, 80), y: inicio.y - H * 0.25 },
+                              { x: (inicio.x + fin.x) / 2 + gsap.utils.random(-60, 60), y: (inicio.y + fin.y) / 2 },
+                              fin
+                          ],
+                          curviness: 1.2
+                      },
+                      scale: esc, rotation: gsap.utils.random(-6, 6), duration: dur, ease: 'sine.inOut'
+                  }, 0.9)
+                  .to(b._reflejo, { opacity: 0.25 + destino.y * 0.4, duration: 1 }, dur - 0.2);
+
+                const n = CFG.whatsapp ? CFG.whatsapp.replace(/\D/g, '') : '';
+                const msj = encodeURIComponent(`Solté una linterna con este deseo: "${texto}" ✨`);
+                const url = `https://wa.me/${n}?text=${msj}`;
+                $('#estado').innerHTML = `Tu deseo ya va subiendo al cielo.<a href="${url}" target="_blank" rel="noopener">Contármelo por WhatsApp ↗</a>`;
+            });
+
+            function chispas(p) {
+                if (reducir) return;
+                const r = cielo.getBoundingClientRect();
+                for (let k = 0; k < 18; k++) {
+                    const c = document.createElement('i');
+                    c.className = 'chispita';
+                    document.body.appendChild(c);
+                    gsap.set(c, { x: r.left + p.x, y: r.top + p.y });
+                    gsap.to(c, {
+                        x: '+=' + gsap.utils.random(-70, 70), y: '+=' + gsap.utils.random(-120, -20), opacity: 0,
+                        duration: gsap.utils.random(1, 1.8), ease: 'power2.out', onComplete: () => c.remove()
+                    });
+                }
+            }
+
+            /* ── Estrellas ── */
+            (function () {
+                const c = $('#estrellas'), ctx = c.getContext('2d');
+                let W, H, est = [], t = 0, last = performance.now();
+                function resize() {
+                    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+                    W = innerWidth; H = innerHeight;
+                    c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px';
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    est = Array.from({ length: Math.round((W * H) / 3500) }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.7, r: Math.random() * 1.2 + 0.2, f: Math.random() * 6.28, v: 0.4 + Math.random() * 1.4 }));
+                }
+                function frame(now) {
+                    const dt = Math.min((now - last) / 1000, 0.05); last = now; t += reducir ? 0 : dt;
+                    ctx.clearRect(0, 0, W, H);
+                    for (const s of est) {
+                        ctx.fillStyle = `rgba(255,248,230,${(0.3 + 0.7 * Math.abs(Math.sin(t * s.v + s.f))) * 0.8})`;
+                        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+                    }
+                    requestAnimationFrame(frame);
+                }
+                addEventListener('resize', resize);
+                resize(); requestAnimationFrame(frame);
+            })();
+
+            /* ── Inicio ── */
+            const todas = pintarTodas();
+            todas.forEach((b) => {
+                const pos = b._pos;
+                gsap.from(b, { y: '+=' + (cielo.clientHeight * (1 - pos.y) + 120), opacity: 0, duration: reducir ? 0.1 : gsap.utils.random(3, 5.5), ease: 'sine.out', delay: gsap.utils.random(0, 1.8), onComplete: () => flotar(b) });
+            });
+            document.fonts.ready.then(() => {
+                gsap.timeline()
+                    .from('.cabeza > *', { opacity: 0, y: 20, duration: 1.2, stagger: 0.25, ease: 'power3.out' })
+                    .from('#panel', { opacity: 0, y: 40, duration: 1, ease: 'power3.out' }, 0.8);
+            });
+
+            let ancho = innerWidth, alto = innerHeight;
+            addEventListener('resize', () => {
+                if (Math.abs(innerWidth - ancho) < 30 && Math.abs(innerHeight - alto) < 120) return;
+                ancho = innerWidth; alto = innerHeight;
+                pintarTodas().forEach(flotar);
+            });
+        })();
+    </script>
+</body>
+
+</html>

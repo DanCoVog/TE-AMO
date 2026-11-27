@@ -1,0 +1,16 @@
+FOTOS PARA "EL LIBRO DE NUESTRA VIDA"
+=====================================
+Pon aquí tus fotos con estos nombres exactos (en minúscula):
+
+  foto1.jpg   → Capítulo 1
+  foto2.jpg   → Capítulo 2
+  foto3.jpg   → Capítulo 3
+  foto4.jpg   → Capítulo 4
+  foto5.jpg   → Capítulo 5
+  foto6.jpg   → Capítulo 6
+
+- Si falta alguna, la página muestra una ilustración en su lugar.
+- Mejor fotos verticales u horizontales que no pesen más de 1 MB
+  cada una (así cargan rápido en el celular).
+- Si tus fotos son .png o .jpeg, cámbiales la extensión a .jpg
+  o avísale a Claude para que cambie el código.

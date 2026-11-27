@@ -1,0 +1,11 @@
+NUESTRA CANCIÓN
+===============
+Si consigues la canción en MP3, guárdala aquí con este nombre:
+
+  cancion.mp3
+
+Si el archivo existe, todas las páginas nuevas la usan en lugar
+del video de YouTube. Si no existe, se usa YouTube (eso solo
+funciona cuando la página está publicada en internet, por ejemplo
+en GitHub Pages; abriendo el HTML desde la carpeta aparece un
+enlace para escucharla en YouTube).
