@@ -100,7 +100,7 @@
 
     <div class="header">
         <h1>Nuestro Diario</h1>
-        <p>Escribe aquí lo que sientes. Tus palabras se guardan en este dispositivo de forma segura. Compártelas conmigo por WhatsApp cuando quieras.</p>
+        <p>Escribe aquí lo que sientes. Lo que guardes aquí lo podemos leer los dos. También puedes enviármelo por WhatsApp.</p>
     </div>
 
     <div class="book">
@@ -109,7 +109,7 @@
         </div>
 
         <div class="write-zone">
-            <textarea id="entryText" placeholder="Escribe tu recuerdo o mensaje aquí..."></textarea>
+            <textarea id="entryText" maxlength="20000" placeholder="Escribe tu recuerdo o mensaje aquí..."></textarea>
             <div class="btns-row">
                 <button class="btn btn-save" onclick="guardarEntrada()">Guardar en el Diario</button>
                 <a href="#" class="btn btn-share" id="whatsappBtn" target="_blank" onclick="prepararWhatsApp(event)">
@@ -120,21 +120,25 @@
         </div>
     </div>
 
+    <script src="../assets/js/nube.js"></script>
     <script>
         const STORAGE_KEY = 'teamo_diario_entradas';
         const listEl = document.getElementById('entries-list');
         const textEl = document.getElementById('entryText');
 
+        const leerEntradas = () => JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        const limpio = (t) => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
         function cargarEntradas() {
-            const entradas = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            const entradas = leerEntradas();
             if (entradas.length === 0) {
                 listEl.innerHTML = '<p style="color:#a9a295; font-style:italic; text-align:center;">Aún no hay entradas en nuestro diario.</p>';
                 return;
             }
             listEl.innerHTML = entradas.map(e => `
                 <div class="entry">
-                    <div class="entry-date">${e.fecha}</div>
-                    <div class="entry-text">${e.texto}</div>
+                    <div class="entry-date">${limpio(e.fecha)}${e.id ? '' : ' · solo en este celular'}</div>
+                    <div class="entry-text">${limpio(e.texto)}</div>
                 </div>
             `).join('');
             listEl.scrollTop = listEl.scrollHeight;
@@ -144,11 +148,15 @@
             const txt = textEl.value.trim();
             if(!txt) return;
 
-            const entradas = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            const entradas = leerEntradas();
             const fechaStr = new Date().toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
             
-            entradas.push({ fecha: fechaStr, texto: txt });
+            const t = Date.now();
+            const id = `${t.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+            const entrada = { id, t, fecha: fechaStr, texto: txt };
+            entradas.push(entrada);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(entradas));
+            Nube.crear({ [`diario:${id}`]: entrada });
             
             textEl.value = '';
             cargarEntradas();
@@ -174,6 +182,21 @@
         }
 
         cargarEntradas();
+
+        /* Diario compartido. Las entradas antiguas (sin id) nunca salen de este celular. */
+        Nube.alVolver(async () => {
+            await Nube.crear(Object.fromEntries(leerEntradas().filter(e => e.id).map(e => [`diario:${e.id}`, e])));
+            const nube = await Nube.leer('diario:');
+            if (!nube) return;
+            const locales = leerEntradas();
+            const tengo = new Set(locales.map(e => e.id));
+            const nuevas = Object.values(nube).filter(e => e && e.id && typeof e.texto === 'string' && !tengo.has(e.id));
+            if (!nuevas.length) return;
+            const antiguas = locales.filter(e => !e.id);
+            const compartidas = locales.filter(e => e.id).concat(nuevas).sort((a, b) => a.t - b.t);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(antiguas.concat(compartidas)));
+            cargarEntradas();
+        });
     </script>
 </body>
 </html>

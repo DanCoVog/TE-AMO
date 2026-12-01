@@ -480,6 +480,7 @@
     <script src="../libs/gsap/Physics2DPlugin.min.js"></script>
     <script src="../libs/lenis/lenis.min.js"></script>
     <script src="../assets/js/cancion.js"></script>
+    <script src="../assets/js/nube.js"></script>
     <script>
         (function () {
             gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, Physics2DPlugin);
@@ -660,9 +661,20 @@
             }
             const previa = localStorage.getItem(KEY);
             if (previa) mostrarAceptada(previa);
+            /* La condena es compartida: vale la primera fecha que llegó a la nube */
+            Nube.alVolver(async () => {
+                const mia = localStorage.getItem(KEY);
+                if (mia) await Nube.crear({ 'culpa:condena': mia });
+                const nube = await Nube.leer('culpa:');
+                const fecha = nube && nube['culpa:condena'];
+                if (typeof fecha !== 'string') return;
+                localStorage.setItem(KEY, fecha);
+                mostrarAceptada(fecha);
+            });
             $('#aceptar').addEventListener('click', (e) => {
                 const fecha = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
                 if (!localStorage.getItem(KEY)) localStorage.setItem(KEY, fecha);
+                Nube.crear({ 'culpa:condena': localStorage.getItem(KEY) });
                 mostrarAceptada(localStorage.getItem(KEY));
                 if (reducir) return;
                 const r = e.currentTarget.getBoundingClientRect();

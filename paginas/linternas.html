@@ -282,6 +282,7 @@
     <script src="../libs/gsap/gsap.min.js"></script>
     <script src="../libs/gsap/MotionPathPlugin.min.js"></script>
     <script src="../assets/js/cancion.js"></script>
+    <script src="../assets/js/nube.js"></script>
     <script>
         (function () {
             gsap.registerPlugin(MotionPathPlugin);
@@ -324,7 +325,7 @@
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'linterna' + (datos.suya ? ' suya' : '');
-                b.setAttribute('aria-label', (datos.suya ? 'Deseo mío para ti: ' : 'Tu deseo: ') + datos.texto);
+                b.setAttribute('aria-label', (datos.suya ? 'Deseo mío para ti: ' : datos.id ? 'Deseo nuestro: ' : 'Tu deseo: ') + datos.texto);
                 b.innerHTML = `<span class="cuerpo">${datos.suya ? '<span class="corazon">♥</span>' : ''}</span>`;
                 b.addEventListener('click', () => abrirNota(datos));
                 cielo.appendChild(b);
@@ -360,12 +361,12 @@
             }
             function actualizarCuenta() {
                 const n = leer().length;
-                $('#cuenta').textContent = n ? `${n} ${n === 1 ? 'deseo tuyo' : 'deseos tuyos'} en nuestro cielo` : 'Suelta la primera';
+                $('#cuenta').textContent = n ? `${n} ${n === 1 ? 'deseo nuestro' : 'deseos nuestros'} en nuestro cielo` : 'Suelta la primera';
             }
 
             /* ── Nota ── */
             function abrirNota(d) {
-                $('#notaDe').textContent = d.suya ? 'Un deseo mío, para ti' : 'Tu deseo';
+                $('#notaDe').textContent = d.suya ? 'Un deseo mío, para ti' : d.id ? 'Un deseo nuestro' : 'Tu deseo';
                 $('#notaDeseo').textContent = d.texto;
                 $('#notaCuando').textContent = d.fecha ? `Soltado el ${d.fecha}` : '';
                 gsap.to('#velo', { autoAlpha: 1, duration: 0.3 });
@@ -394,15 +395,18 @@
                 if (!texto) return;
                 const fecha = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
                 const lista = leer();
-                lista.push({ texto, fecha });
+                const t = Date.now();
+                const id = `${t.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+                const datos = { id, t, texto, fecha };
+                lista.push(datos);
                 guardar(lista);
+                Nube.crear({ [`linterna:${id}`]: datos });
                 actualizarCuenta();
                 txt.value = '';
                 btn.disabled = true;
                 $('#contador').textContent = '0 / 140';
 
-                const datos = { texto, fecha };
-                const i = SUYOS.length + lista.length - 1;
+                const i = SUYOS.length + leer().length - 1;
                 const b = crearLinterna(datos, i);
                 linternas.push(b);
                 const destino = lugar(i);
@@ -482,6 +486,24 @@
                 const pos = b._pos;
                 gsap.from(b, { y: '+=' + (cielo.clientHeight * (1 - pos.y) + 120), opacity: 0, duration: reducir ? 0.1 : gsap.utils.random(3, 5.5), ease: 'sine.out', delay: gsap.utils.random(0, 1.8), onComplete: () => flotar(b) });
             });
+            /* Cielo compartido. Los deseos antiguos (sin id) nunca salen de este celular. */
+            Nube.alVolver(async () => {
+                await Nube.crear(Object.fromEntries(leer().filter((d) => d.id).map((d) => [`linterna:${d.id}`, d])));
+                const nube = await Nube.leer('linterna:');
+                if (!nube) return;
+                const locales = leer();
+                const tengo = new Set(locales.map((d) => d.id));
+                const nuevos = Object.values(nube)
+                    .filter((d) => d && d.id && typeof d.texto === 'string' && !tengo.has(d.id))
+                    .sort((a, b) => a.t - b.t).slice(-60);
+                if (!nuevos.length) return;
+                const antiguos = locales.filter((d) => !d.id);
+                const compartidos = locales.filter((d) => d.id).concat(nuevos).sort((a, b) => a.t - b.t);
+                const antes = JSON.stringify(locales);
+                guardar(antiguos.concat(compartidos));
+                if (JSON.stringify(leer()) !== antes) pintarTodas().forEach(flotar);
+            });
+
             document.fonts.ready.then(() => {
                 gsap.timeline()
                     .from('.cabeza > *', { opacity: 0, y: 20, duration: 1.2, stagger: 0.25, ease: 'power3.out' })

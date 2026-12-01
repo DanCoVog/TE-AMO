@@ -293,6 +293,7 @@
         <!-- Los niveles se generan desde JS -->
     </div>
 
+    <script src="../assets/js/nube.js"></script>
     <script>
         /* ==============================================================
            PERSONALIZA TUS ACERTIJOS AQUÍ
@@ -430,6 +431,7 @@
                 errorEl.style.display = 'none';
                 nivelActual = id + 1;
                 localStorage.setItem(STORAGE_KEY, nivelActual);
+                Nube.crear({ [`acertijos:resuelto:${id}`]: true });
                 renderNiveles();
             } else {
                 // Error
@@ -449,6 +451,22 @@
         });
 
         renderNiveles();
+
+        /* Avance compartido: gana el nivel más alto que alguno haya resuelto */
+        Nube.alVolver(async () => {
+            const mios = {};
+            for (let i = 1; i < nivelActual; i++) mios[`acertijos:resuelto:${i}`] = true;
+            await Nube.crear(mios);
+            const nube = await Nube.leer('acertijos:resuelto:');
+            if (!nube) return;
+            const resueltos = niveles.filter(n => nube[`acertijos:resuelto:${n.id}`] === true).map(n => n.id);
+            const siguiente = Math.max(0, ...resueltos) + 1;
+            if (siguiente > nivelActual) {
+                nivelActual = siguiente;
+                localStorage.setItem(STORAGE_KEY, nivelActual);
+                renderNiveles();
+            }
+        });
     </script>
 </body>
 

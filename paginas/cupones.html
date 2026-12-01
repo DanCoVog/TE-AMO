@@ -115,6 +115,7 @@
     <div id="grid-ella" class="cupones-grid active"></div>
     <div id="grid-yo" class="cupones-grid"></div>
 
+    <script src="../assets/js/nube.js"></script>
     <script>
         /* ==============================================================
            PERSONALIZA AQUÍ TUS CUPONES
@@ -161,6 +162,7 @@
 
         function canjear(id) {
             localStorage.setItem(`cupon_${id}`, 'true');
+            Nube.crear({ [`cupon:${id}`]: true });
             const cupon = document.getElementById(`cupon-${id}`);
             cupon.classList.add('used');
             cupon.querySelector('.btn-canjear').innerText = 'Canjeado';
@@ -190,6 +192,18 @@
         }
 
         renderCupones();
+
+        /* Cupones compartidos: lo canjeado en un celular se ve en el otro */
+        const todosLosCupones = [...cupones.ella, ...cupones.yo];
+        Nube.alVolver(async () => {
+            const usado = (c) => localStorage.getItem(`cupon_${c.id}`) === 'true';
+            await Nube.crear(Object.fromEntries(todosLosCupones.filter(usado).map(c => [`cupon:${c.id}`, true])));
+            const nube = await Nube.leer('cupon:');
+            if (!nube) return;
+            const nuevos = todosLosCupones.filter(c => nube[`cupon:${c.id}`] === true && !usado(c));
+            nuevos.forEach(c => localStorage.setItem(`cupon_${c.id}`, 'true'));
+            if (nuevos.length) renderCupones();
+        });
     </script>
 </body>
 </html>

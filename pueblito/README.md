@@ -21,7 +21,7 @@ Agrega `?ensayo=24` al final de la dirección (cualquier número del 1 al 26). N
 ## Cosas que conviene saber
 - Las casas se abren según la fecha del celular. Si alguien la adelanta, se abren antes.
 - Los textos se pueden leer mirando el código de la página.
-- El avance y los vales se guardan en el celular y navegador donde se abre.
+- El avance y los vales se comparten entre celulares por Supabase (ver `supabase/estado_compartido.sql`). El modo `?ensayo` no se comparte.
 - Necesita internet: las letras y GSAP se cargan desde fuera.
 
 ## Archivos

@@ -26,6 +26,13 @@
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(guardado)); } catch (_) { /* sin memoria */ } };
   const abierta = (d) => guardado.abiertas.includes(d);
 
+  /* ---------- Avance compartido (el modo ensayo nunca sale del celular) ---------- */
+  const nube = ensayo ? null : window.Nube;
+  const PREFIJO = `pueblito:${R.anio}:`;
+  const enNube = (lista, d) => `${PREFIJO}${lista}:${d}`;
+  const crearEnNube = (lista, d) => nube?.crear({ [enNube(lista, d)]: true });
+  const guardarCanje = (d, usado) => nube?.guardar({ [enNube('canjeados', d)]: usado });
+
   /* ---------- Textos y dibujos ---------- */
   $$('[data-para]').forEach(e => { e.textContent = R.paraQuien; });
   $$('[data-de]').forEach(e => { e.textContent = R.deParte; });
@@ -166,7 +173,7 @@
     }
     if (abierta(d)) { mostrarCarta(d); return; }
     abriendo = true;
-    guardado.abiertas.push(d); guardar(); pintarEstados();
+    guardado.abiertas.push(d); guardar(); crearEnNube('abiertas', d); pintarEstados();
     boton.classList.add('abriendo');
     E.chispas(boton); E.campanita();
     setTimeout(() => {
@@ -220,7 +227,7 @@
       const jugar = () => {
         apagarJuego?.(); caja.replaceChildren();
         apagarJuego = window.Juegos[dato.juego](caja, dato, () => {
-          if (!guardado.ganados.includes(d)) { guardado.ganados.push(d); guardar(); }
+          if (!guardado.ganados.includes(d)) { guardado.ganados.push(d); guardar(); crearEnNube('ganados', d); }
           mostrarPremio(); E.campanita(); E.chispas(premio);
         });
       };
@@ -261,7 +268,7 @@
     const dato = R.dias[d - 1];
     if (guardado.canjeados.includes(d)) {
       const deshacer = crear('button', 'enlace', 'Marcar como no usado');
-      deshacer.addEventListener('click', () => { guardado.canjeados = guardado.canjeados.filter(x => x !== d); guardar(); pintarEstados(); repintar(); });
+      deshacer.addEventListener('click', () => { guardado.canjeados = guardado.canjeados.filter(x => x !== d); guardar(); guardarCanje(d, false); pintarEstados(); repintar(); });
       caja.append(crear('p', 'usado', 'Canjeado'), deshacer);
     } else {
       const a = crear('a', 'boton oscuro', 'Canjear por WhatsApp');
@@ -269,7 +276,7 @@
       const mensaje = `Quiero canjear mi vale del ${d} de diciembre: ${dato.titulo}`;
       a.href = `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
       a.target = '_blank'; a.rel = 'noopener';
-      a.addEventListener('click', () => setTimeout(() => { guardado.canjeados.push(d); guardar(); pintarEstados(); repintar(); }, 300));
+      a.addEventListener('click', () => setTimeout(() => { guardado.canjeados.push(d); guardar(); guardarCanje(d, true); pintarEstados(); repintar(); }, 300));
       caja.append(a);
     }
     return caja;
@@ -346,6 +353,27 @@
 
   tic();
   setInterval(tic, 1000);
+
+  nube?.alVolver(async () => {
+    const listas = ['abiertas', 'ganados', 'canjeados'];
+    const mios = {};
+    for (const lista of listas) for (const d of guardado[lista]) mios[enNube(lista, d)] = true;
+    await nube.crear(mios);
+    const remoto = await nube.leer(PREFIJO);
+    if (!remoto) return;
+    const antes = JSON.stringify(guardado);
+    for (const lista of listas) {
+      for (let d = 1; d <= 24; d++) {
+        const valor = remoto[enNube(lista, d)];
+        const esta = guardado[lista].includes(d);
+        if (valor === true && !esta) guardado[lista].push(d);
+        if (valor === false && esta) guardado[lista] = guardado[lista].filter(x => x !== d);
+      }
+    }
+    if (JSON.stringify(guardado) === antes) return;
+    guardar(); pintarEstados();
+    if ($('#vales').open) pintarVales();
+  });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tic(); });
 
   /* ---------- Nota que se ilumina ---------- */
